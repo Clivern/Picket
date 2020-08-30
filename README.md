@@ -4,6 +4,7 @@
     <p align="center">Anything Used to Provision, Setup or Ship Uptimedog Web Services.</a>
 </p>
 
+
 ## Documentation
 
 Clone the Repository:
@@ -50,7 +51,8 @@ $ ansible-playbook services_playbook.yml
 Ship code:
 
 ```zsh
-#
+$ cd ship
+$ ansible-playbook app_playbook.yml
 ```
 
 
