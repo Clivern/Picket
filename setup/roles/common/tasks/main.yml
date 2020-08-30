@@ -1,5 +1,17 @@
+---
+- name: Update packages
+  apt:
+    upgrade: dist
+  when: update_pkgs
+
+- name: Upgrade packages
+  apt:
+    name: "*"
+    state: latest
+  when: upgrade_pkgs
+
 - name: Install basic packages
-  apt: pkg=fail2ban,ufw state=installed update_cache=true
+  apt: pkg=ufw state=latest update_cache=true
   when: ansible_distribution == 'Debian' or ansible_distribution == 'Ubuntu'
 
 - name: SSH - Disallow password authentication
@@ -13,3 +25,23 @@
 - name: Firewall - Allow SSH
   ufw: rule=allow name=OpenSSH
   when: enable_fw
+
+- name: Firewall - Allow HTTP
+  ufw: rule=allow port=80 proto=tcp
+  when: enable_fw
+
+- name: Firewall - Allow HTTPs
+  ufw: rule=allow port=443 proto=tcp
+  when: enable_fw
+
+- name: "Set motd banner"
+  template:
+    src: "motd.j2"
+    dest: "/etc/motd"
+    mode: 0700
+
+- name: Write sample file
+  template:
+    src: "base.j2"
+    dest: "/root/{{ key }}.conf"
+    mode: 0700

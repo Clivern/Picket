@@ -1,11 +1,11 @@
 [app_server]
-127.0.0.1     ansible_connection=ssh        ansible_user=root
+188.166.62.199     ansible_connection=ssh        ansible_user=root
 
 [db_server]
-127.0.0.1     ansible_connection=ssh        ansible_user=root
+188.166.62.199     ansible_connection=ssh        ansible_user=root
 
 [redis_server]
-127.0.0.1     ansible_connection=ssh        ansible_user=root
+188.166.62.199     ansible_connection=ssh        ansible_user=root
 
 [rabbitmq_server]
-127.0.0.1     ansible_connection=ssh        ansible_user=root
+188.166.62.199     ansible_connection=ssh        ansible_user=root

@@ -43,6 +43,8 @@ Setup servers:
 
 ```zsh
 $ cd setup
+$ ansible-playbook app_playbook.yml
+$ ansible-playbook services_playbook.yml
 ```
 
 Ship code:

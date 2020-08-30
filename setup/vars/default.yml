@@ -1,2 +1,4 @@
 ---
-key: value
+key: value02
+upgrade_pkgs: no
+update_pkgs: yes
