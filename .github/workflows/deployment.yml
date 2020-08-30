@@ -17,9 +17,9 @@ jobs:
         python-version: ${{ matrix.python-version }}
     - name: Ship code
       run: |
-        make lint
         sudo apt-get update
         sudo apt-get upgrade -y
         make config
         ansible --version
+        make lint
         make ship
