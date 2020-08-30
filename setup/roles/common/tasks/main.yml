@@ -11,27 +11,44 @@
   when: upgrade_pkgs
 
 - name: Install basic packages
-  apt: pkg=ufw state=latest update_cache=true
+  apt:
+    pkg: ufw
+    state: latest
+    update_cache: true
   when: ansible_distribution == 'Debian' or ansible_distribution == 'Ubuntu'
 
 - name: SSH - Disallow password authentication
-  action: lineinfile dest=/etc/ssh/sshd_config regexp="^PasswordAuthentication" line="PasswordAuthentication no" state=present
+  lineinfile:
+    dest: /etc/ssh/sshd_config
+    regexp: "^PasswordAuthentication"
+    line: "PasswordAuthentication no"
+    state: present
   notify: restart sshd
 
 - name: Activate firewall
-  ufw: state=enabled policy=deny
+  ufw:
+    state: enabled
+    policy: deny
   when: enable_fw
 
 - name: Firewall - Allow SSH
-  ufw: rule=allow name=OpenSSH
+  ufw:
+    rule: allow
+    name: OpenSSH
   when: enable_fw
 
 - name: Firewall - Allow HTTP
-  ufw: rule=allow port=80 proto=tcp
+  ufw:
+    rule: allow
+    port: '80'
+    proto: tcp
   when: enable_fw
 
 - name: Firewall - Allow HTTPs
-  ufw: rule=allow port=443 proto=tcp
+  ufw:
+    rule: allow
+    port: '443'
+    proto: tcp
   when: enable_fw
 
 - name: "Set motd banner"
