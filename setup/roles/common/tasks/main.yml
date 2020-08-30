@@ -7,13 +7,13 @@
 - name: Upgrade packages
   apt:
     name: "*"
-    state: latest
+    state: present
   when: upgrade_pkgs
 
 - name: Install basic packages
   apt:
     pkg: ufw
-    state: latest
+    state: present
     update_cache: true
   when: ansible_distribution == 'Debian' or ansible_distribution == 'Ubuntu'
 

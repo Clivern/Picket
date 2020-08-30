@@ -9,6 +9,17 @@ help: Makefile
 	@echo
 
 
+## config: Install dependencies.
+config:
+	$(PYTHON) -m pip install ansible
+	$(PYTHON) -m pip install ansible-lint
+
+
+## lint: Lint ansible files.
+lint:
+	ansible-lint -v
+
+
 ## provision: Provision Infrastructure.
 provision:
 	@echo "\n>> ============= Provision Infrastructure ============= <<"
