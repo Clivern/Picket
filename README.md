@@ -12,8 +12,9 @@ Clone the Repository:
 git clone https://github.com/Uptimedog/Riot.git
 ```
 
+Provision servers:
 
-```
+```zsh
 $ cd provision
 
 $ terraform init
@@ -36,6 +37,18 @@ $ terraform plan -destroy -out=terraform.tfplan \
   -var "pvt_key=~/.ssh/clivern_id_rsa.pem"
 
 $ terraform apply terraform.tfplan
+```
+
+Setup servers:
+
+```zsh
+$ cd setup
+```
+
+Ship code:
+
+```zsh
+#
 ```
 
 
