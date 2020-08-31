@@ -53,7 +53,6 @@
   user:
     name: "{{ app_user }}"
     group: "{{ app_group }}"
-    mode: '0700'
     state: present
   tags: [ app ]
 
@@ -81,16 +80,12 @@
     state: absent
   tags: [ app ]
 
-- name: Install pip
+- name: Install required pkgs
   apt:
     pkg:
       - python3-pip
-    state: present
-  tags: [ app ]
-
-- name: Make sure virtual env is present
-  pip:
-    name: python3-venv
+      - python3-venv
+      - libmysqlclient-dev
     state: present
   tags: [ app ]
 
@@ -101,10 +96,18 @@
     version: "{{ app_version }}"
   tags: [ app ]
 
+- name: Create entry point
+  template:
+    src: entry_point.sh.j2
+    dest: /srv/app-root/releases/{{ app_version }}/entry_point.sh
+    mode: '0750'
+  tags: [ app ]
+
 - name: Setup latest release virtualenv
-  shell:
-    cmd: /srv/app-root/releases/{{ app_version }}/entry_point.sh && touch /root/.carbon_version_{{ app_version }}
-    creates: /root/.carbon_version_{{ app_version }}
+  shell: /srv/app-root/releases/{{ app_version }}/entry_point.sh >> /srv/app-root/releases/{{ app_version }}/carbon_env.txt
+  args:
+    creates: /srv/app-root/releases/{{ app_version }}/carbon_env.txt
+    executable: /bin/bash
   tags: [ app ]
 
 - name: Update current release symlink
@@ -115,10 +118,41 @@
   notify: restart nginx
   tags: [ app ]
 
+- name: Remove current release logs
+  file:
+    path: /srv/app-root/releases/{{ app_version }}/storage/logs
+    state: absent
+  tags: [ app ]
+
 - name: Update logs symlink
   file:
     src: /srv/app-root/shared/logs
     dest: /srv/app-root/releases/{{ app_version }}/storage/logs
     state: link
-  notify: restart nginx
+  tags: [ app ]
+
+- name: Update release owner and permissions
+  file:
+    dest: /srv/app-root/releases/{{ app_version }}
+    owner: "{{ app_user }}"
+    group: "www-data"
+    mode: "0700"
+    recurse: yes
+  tags: [ app ]
+
+- name: Update current release owner and permissions
+  file:
+    dest: /srv/app-root/current
+    owner: "{{ app_user }}"
+    group: "www-data"
+    mode: "0700"
+  tags: [ app ]
+
+- name: Update logs owner and permissions
+  file:
+    dest: /srv/app-root/shared/logs
+    owner: "{{ app_user }}"
+    group: "www-data"
+    mode: "0755"
+    recurse: yes
   tags: [ app ]

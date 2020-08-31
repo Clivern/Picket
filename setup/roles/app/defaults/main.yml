@@ -1,5 +1,6 @@
 ---
 app_user: appmgmt
 app_group: appmgmt
-app_version: 0.0.1
-git_repo: git://foosball.example.org/path/to/repo.git
+app_version: 0.0.12
+git_repo: git@github.com:uptimedog/Carbon.git
+newrelic_license_key: xxx
