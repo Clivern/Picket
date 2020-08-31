@@ -1,4 +1,10 @@
 ---
 key: value02
+
+# Common role
 upgrade_pkgs: no
 update_pkgs: yes
+
+# Redis role
+redis_password: admin
+redis_bind: 0.0.0.0
