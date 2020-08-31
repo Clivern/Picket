@@ -1,0 +1,94 @@
+---
+- name: Allow firewall port 3306 for mysql
+  ufw:
+    rule: allow
+    port: '3306'
+    proto: tcp
+  when: enable_fw
+  tags: [ mysql ]
+
+- name: Install MySQL
+  apt:
+    pkg:
+      - python3-pip
+      - libmysqlclient-dev
+      - python-mysqldb
+      - mysql-server
+      - mysql-client
+    state: present
+  tags: [ mysql ]
+
+- name: Make sure pymysql is present
+  pip:
+    name: pymysql
+    state: present
+  tags: [ mysql ]
+
+- name: Ensure mysql is started
+  service:
+    name: mysql
+    state: started
+    enabled: yes
+  tags: [ mysql ]
+
+- name: Allow remote connections for mysql
+  lineinfile:
+    dest: /etc/mysql/mysql.conf.d/mysqld.cnf
+    regexp: "^bind-address"
+    line: "bind-address  = 0.0.0.0"
+    state: present
+    backup: yes
+  notify: restart mysql
+  tags: [ mysql ]
+
+- name: Set the root password
+  mysql_user:
+    name: "{{ root_username }}"
+    password: "{{ root_password }}"
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+  notify: restart mysql
+  tags: [ mysql ]
+
+- name: Remove the test database
+  mysql_db:
+    name: test
+    state: absent
+    login_user: "{{ root_username }}"
+    login_password: "{{ root_password }}"
+  tags: [ mysql ]
+
+- name: Removes all anonymous user accounts
+  mysql_user:
+    name: ''
+    host_all: yes
+    state: absent
+    login_user: "{{ root_username }}"
+    login_password: "{{ root_password }}"
+  tags: [ mysql ]
+
+- name: Create application database
+  mysql_db:
+    name: "{{ app_db_name }}"
+    state: present
+    login_user: "{{ root_username }}"
+    login_password: "{{ root_password }}"
+  tags: [ mysql ]
+
+- name: Create application database user
+  mysql_user:
+    name: "{{ app_db_username }}"
+    password: "{{ app_db_password }}"
+    priv: "{{ app_db_name }}.*:ALL"
+    state: present
+    host: "{{ allow_remote_access_from }}"
+    login_user: "{{ root_username }}"
+    login_password: "{{ root_password }}"
+  notify: restart mysql
+  tags: [ mysql ]
+
+- name: Create .my.cnf file
+  template:
+    src: "my.cnf.j2"
+    dest: "/root/.my.cnf"
+    mode: 0600
+  tags: [ mysql ]

@@ -1,11 +1,11 @@
 [app_server]
-127.0.0.1     ansible_connection=ssh        ansible_user=root
+127.0.0.1     ansible_connection=ssh        ansible_user=root    ansible_python_interpreter=/usr/bin/python3
 
 [db_server]
-127.0.0.1     ansible_connection=ssh        ansible_user=root
+127.0.0.1     ansible_connection=ssh        ansible_user=root    ansible_python_interpreter=/usr/bin/python3
 
 [redis_server]
-127.0.0.1     ansible_connection=ssh        ansible_user=root
+127.0.0.1     ansible_connection=ssh        ansible_user=root    ansible_python_interpreter=/usr/bin/python3
 
 [rabbitmq_server]
-127.0.0.1     ansible_connection=ssh        ansible_user=root
+127.0.0.1     ansible_connection=ssh        ansible_user=root    ansible_python_interpreter=/usr/bin/python3

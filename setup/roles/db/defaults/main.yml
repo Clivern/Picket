@@ -1,0 +1,9 @@
+---
+enable_fw: no
+
+root_username: root
+root_password: root_R2ZBmTR6nED6a71AxeTO2DSc
+app_db_name: uptimedog
+app_db_username: ud_admin
+app_db_password: ud_R2ZBmTR6nED6a71AxeTO2DSc
+allow_remote_access_from: "%"
