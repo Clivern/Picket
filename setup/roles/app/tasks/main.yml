@@ -10,6 +10,7 @@
     src: uptimedog.io.j2
     dest: /etc/nginx/sites-available/uptimedog.io
     backup: yes
+    mode: '0644'
   notify: reload nginx
   tags: [ nginx ]
 
@@ -34,3 +35,90 @@
     state: started
     enabled: yes
   tags: [ nginx ]
+
+- name: Create the application user
+  user:
+    name: "{{ app_user }}"
+    state: present
+  tags: [ app ]
+
+- name: Create the application group
+  group:
+    name: "{{ app_group }}"
+    system: yes
+    state: present
+  tags: [ app ]
+
+- name: Add the application user to the application group
+  user:
+    name: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: '0700'
+    state: present
+  tags: [ app ]
+
+- name: Ensure releases directory exists
+  file:
+    path: /srv/app-root/releases
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: '0700'
+    state: directory
+  tags: [ app ]
+
+- name: Ensure shared directory exists
+  file:
+    path: /srv/app-root/shared/logs
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: '0700'
+    state: directory
+  tags: [ app ]
+
+- name: Remove latest release
+  file:
+    path: /srv/app-root/releases/{{ app_version }}
+    state: absent
+  tags: [ app ]
+
+- name: Install pip
+  apt:
+    pkg:
+      - python3-pip
+    state: present
+  tags: [ app ]
+
+- name: Make sure virtual env is present
+  pip:
+    name: python3-venv
+    state: present
+  tags: [ app ]
+
+- name: Clone project code
+  git:
+    repo: "{{ git_repo }}"
+    dest: /srv/app-root/releases/{{ app_version }}
+    version: "{{ app_version }}"
+  tags: [ app ]
+
+- name: Setup latest release virtualenv
+  shell:
+    cmd: /srv/app-root/releases/{{ app_version }}/entry_point.sh && touch /root/.carbon_version_{{ app_version }}
+    creates: /root/.carbon_version_{{ app_version }}
+  tags: [ app ]
+
+- name: Update current release symlink
+  file:
+    src: /srv/app-root/releases/{{ app_version }}
+    dest: /srv/app-root/current
+    state: link
+  notify: restart nginx
+  tags: [ app ]
+
+- name: Update logs symlink
+  file:
+    src: /srv/app-root/shared/logs
+    dest: /srv/app-root/releases/{{ app_version }}/storage/logs
+    state: link
+  notify: restart nginx
+  tags: [ app ]

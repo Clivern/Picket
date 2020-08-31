@@ -1,0 +1,5 @@
+---
+app_user: appmgmt
+app_group: appmgmt
+app_version: 0.0.1
+git_repo: git://foosball.example.org/path/to/repo.git

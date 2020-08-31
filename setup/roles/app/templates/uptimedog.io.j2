@@ -5,16 +5,13 @@ server {
     set         $base /srv/app-root/current;
 
     location / {
-        # default uwsgi_params
-        include                       uwsgi_params;
+        include proxy_params;
+        proxy_pass http://unix:/srv/app-root/current/carbon.sock;
 
-        # uwsgi settings
-        uwsgi_pass                    unix:/tmp/uwsgi.sock;
         uwsgi_param Host              $host;
         uwsgi_param X-Real-IP         $remote_addr;
         uwsgi_param X-Forwarded-For   $proxy_add_x_forwarded_for;
         uwsgi_param X-Forwarded-Proto $http_x_forwarded_proto;
-
     }
 
     # Django media
