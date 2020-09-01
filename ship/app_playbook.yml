@@ -1,6 +1,0 @@
----
-- hosts: app_server
-  vars_files:
-    - ./vars/default.yml
-  roles:
-    - deploy

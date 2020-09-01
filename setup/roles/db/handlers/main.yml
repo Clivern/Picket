@@ -1,6 +1,0 @@
----
-- name: restart mysql
-  service:
-    name: mysql-server
-    state: restarted
-    enabled: yes

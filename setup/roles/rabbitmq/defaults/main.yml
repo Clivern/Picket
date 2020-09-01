@@ -1,5 +1,0 @@
----
-enable_fw: no
-
-rabbitmq_username: guest
-rabbitmq_password: guest

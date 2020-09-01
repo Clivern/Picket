@@ -1,5 +1,0 @@
----
-- include_tasks: logrotate.yml
-- include_tasks: nginx.yml
-- include_tasks: pre-deploy.yml
-- include_tasks: deploy.yml

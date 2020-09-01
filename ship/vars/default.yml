@@ -1,6 +1,0 @@
----
-app_user: appmgmt
-app_group: appmgmt
-app_version: 0.0.14
-git_repo: git@github.com:uptimedog/Carbon.git
-newrelic_license_key: xxx

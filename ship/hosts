@@ -1,2 +1,0 @@
-[app_server]
-128.199.41.80     ansible_connection=ssh        ansible_user=root    ansible_python_interpreter=/usr/bin/python3

@@ -1,5 +1,0 @@
----
-enable_fw: no
-
-redis_password: admin
-redis_bind: 127.0.0.1 ::1
