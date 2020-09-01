@@ -15,9 +15,7 @@ jobs:
       uses: actions/setup-python@v1
       with:
         python-version: ${{ matrix.python-version }}
-    - name: Ship code
-      env:
-        SSH_AUTH_SOCK: /tmp/ssh_agent.sock
+    - name: Lint code
       run: |
         sudo apt-get update
         sudo apt-get upgrade -y
