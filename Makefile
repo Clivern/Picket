@@ -19,19 +19,10 @@ config:
 lint:
 	ansible-lint -v
 
-
-## provision: Provision Infrastructure.
-provision:
-	@echo "\n>> ============= Provision Infrastructure ============= <<"
-
-## setup: Setup Infrastructure.
-setup:
-	@echo "\n>> ============= Setup Infrastructure ============= <<"
-
-
 ## ship: Ship Application Code.
 ship:
 	@echo "\n>> ============= Ship Application Code ============= <<"
+	cd ship;ansible-playbook app_playbook.yml
 
 
-.PHONY: help
+.PHONY: help ship lint config
