@@ -24,6 +24,6 @@ allow_remote_access_from: "%"
 # Application Role
 app_user: appmgmt
 app_group: appmgmt
-app_version: 0.0.12
+app_version: 0.0.14
 git_repo: git@github.com:uptimedog/Carbon.git
 newrelic_license_key: 3ed88efce4b338cae7319c8686510c4d1c09NRAL

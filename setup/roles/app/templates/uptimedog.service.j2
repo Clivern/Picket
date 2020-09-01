@@ -7,7 +7,7 @@ User={{ app_user }}
 Group=www-data
 WorkingDirectory=/srv/app-root/current
 Environment="PATH=/srv/app-root/current/carbon/bin"
-ExecStart=/srv/app-root/current/carbon/bin/gunicorn --workers 3 --bind unix:carbon.sock -m 007 app.wsgi
+ExecStart=/srv/app-root/current/carbon/bin/gunicorn --workers 3 --bind unix:carbon.sock app.wsgi
 
 [Install]
 WantedBy=multi-user.target

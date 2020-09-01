@@ -31,20 +31,20 @@
     policy: deny
   when: enable_fw
 
-- name: Firewall - Allow SSH
+- name: Firewall allow SSH
   ufw:
     rule: allow
     name: OpenSSH
   when: enable_fw
 
-- name: Firewall - Allow HTTP
+- name: Firewall allow HTTP
   ufw:
     rule: allow
     port: '80'
     proto: tcp
   when: enable_fw
 
-- name: Firewall - Allow HTTPs
+- name: Firewall allow HTTPs
   ufw:
     rule: allow
     port: '443'

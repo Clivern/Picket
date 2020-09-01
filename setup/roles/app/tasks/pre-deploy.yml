@@ -1,0 +1,47 @@
+---
+- name: Install required pkgs
+  apt:
+    pkg:
+      - python3-pip
+      - python3-venv
+      - libmysqlclient-dev
+    state: present
+  tags: [ pre-deploy ]
+
+- name: Create the application user
+  user:
+    name: "{{ app_user }}"
+    state: present
+  tags: [ pre-deploy ]
+
+- name: Create the application group
+  group:
+    name: "{{ app_group }}"
+    system: yes
+    state: present
+  tags: [ pre-deploy ]
+
+- name: Add the application user to the application group
+  user:
+    name: "{{ app_user }}"
+    group: "{{ app_group }}"
+    state: present
+  tags: [ pre-deploy ]
+
+- name: Ensure releases directory exists
+  file:
+    path: /srv/app-root/releases
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: '0755'
+    state: directory
+  tags: [ pre-deploy ]
+
+- name: Ensure shared directory exists
+  file:
+    path: /srv/app-root/shared/logs
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: '0755'
+    state: directory
+  tags: [ pre-deploy ]
