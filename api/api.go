@@ -7,7 +7,7 @@ package api
 import (
 	"github.com/clivern/picket/db"
 	"github.com/clivern/picket/module"
-	"github.com/clivern/picket/pkg/cam"
+	"github.com/clivern/picket/pkg/recorder"
 	"github.com/clivern/picket/pkg/resend"
 
 	"github.com/spf13/viper"
@@ -52,7 +52,7 @@ func New() *API {
 		User:             module.NewUser(users, sessions, resend.NewMailer()),
 		Workspace:        module.NewWorkspace(workspaces),
 		WorkspaceMembers: module.NewWorkspaceMembers(workspaceMembers, workspaces, users),
-		Camera:           module.NewCamera(cameras, workspaces, cam.New(viper.GetString("app.recordings.path"))),
+		Camera:           module.NewCamera(cameras, workspaces, recorder.New(viper.GetString("app.storage.local.path"))),
 	}
 
 	Instance = a

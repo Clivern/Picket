@@ -2,7 +2,7 @@
 // Use of this source code is governed by the MIT
 // license that can be found in the LICENSE file.
 
-package cam
+package recorder
 
 import (
 	"context"
@@ -37,7 +37,7 @@ type Recorder struct {
 	streams map[string]*stream
 }
 
-// New returns a cam that writes camera output under root.
+// New returns a recorder that writes camera output under root.
 func New(root string) *Recorder {
 	return &Recorder{
 		root:    root,

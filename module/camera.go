@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/clivern/picket/db"
-	"github.com/clivern/picket/pkg/cam"
+	"github.com/clivern/picket/pkg/recorder"
 	"github.com/clivern/picket/pkg/util"
 
 	"github.com/rs/zerolog/log"
@@ -34,11 +34,11 @@ type CameraRequest struct {
 type Camera struct {
 	CameraRepository    db.CameraRepository
 	WorkspaceRepository db.WorkspaceRepository
-	Recorder            *cam.Recorder
+	Recorder            *recorder.Recorder
 }
 
 // NewCamera creates a camera module with the given repositories and cam.
-func NewCamera(cameras db.CameraRepository, workspaces db.WorkspaceRepository, rec *cam.Recorder) *Camera {
+func NewCamera(cameras db.CameraRepository, workspaces db.WorkspaceRepository, rec *recorder.Recorder) *Camera {
 	return &Camera{
 		CameraRepository:    cameras,
 		WorkspaceRepository: workspaces,

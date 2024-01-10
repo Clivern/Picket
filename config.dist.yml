@@ -10,9 +10,6 @@ app:
   encryption:
     key: ${PICKET_ENCRYPTION_KEY:-}
 
-  recordings:
-    path: ${PICKET_RECORDINGS_PATH:-./data/recordings}
-
   storage:
     provider: ${PICKET_STORAGE_PROVIDER:-local}
     local:

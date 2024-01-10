@@ -10,9 +10,6 @@ app:
   encryption:
     key: ${PICKET_ENCRYPTION_KEY:-}
 
-  recordings:
-    path: ${PICKET_RECORDINGS_PATH:-./data/recordings}
-
   ai:
     api_key: ${PICKET_AI_API_KEY:-}
     llm:
