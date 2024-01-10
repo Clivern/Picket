@@ -13,7 +13,6 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
-	"syscall"
 	"time"
 
 	"github.com/rs/zerolog/log"
@@ -163,7 +162,9 @@ func killStale(dir string) {
 	}
 
 	if strings.Contains(string(out), dir) {
-		_ = syscall.Kill(pid, syscall.SIGKILL)
+		if proc, err := os.FindProcess(pid); err == nil {
+			_ = proc.Kill()
+		}
 	}
 }
 
