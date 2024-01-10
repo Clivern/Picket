@@ -1,6 +1,6 @@
 module github.com/clivern/picket
 
-go 1.27.3
+go 1.27.5
 
 require (
 	github.com/OpenRouterTeam/go-sdk v0.9.116
