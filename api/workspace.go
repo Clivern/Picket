@@ -77,15 +77,9 @@ func (a *API) ListWorkspacesAction(w http.ResponseWriter, r *http.Request) {
 func (a *API) GetWorkspaceAction(w http.ResponseWriter, r *http.Request) {
 	workspaceId := db.Id(chi.URLParam(r, "workspaceId"))
 
-	var workspace *db.Workspace
-	var err error
+	user, _ := a.GetUser(r)
 
-	user, isUser := a.GetUser(r)
-	if isUser {
-		workspace, err = a.Workspace.GetWorkspace(user.Id, workspaceId)
-	} else {
-		workspace, err = a.Workspace.GetWorkspaceForAccessKey(workspaceId)
-	}
+	workspace, err := a.Workspace.GetWorkspace(user.Id, workspaceId)
 	if err != nil {
 		if a.WriteError(w, err, []ErrorMapping{
 			{module.ErrWorkspaceNotFound, http.StatusNotFound, locale.TR(r, "workspace_not_found")},

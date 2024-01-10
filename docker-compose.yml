@@ -19,6 +19,9 @@ services:
   nats:
     image: nats:2-alpine
     restart: unless-stopped
+    command: ["--jetstream", "--store_dir=/data"]
+    volumes:
+      - nats_data:/data
 
   migrate:
     image: ${PICKET_IMAGE:-clivern/picket:latest}
@@ -75,4 +78,5 @@ services:
 
 volumes:
   postgres_data:
+  nats_data:
   picket_data:

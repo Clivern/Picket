@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/clivern/picket/db"
+	"github.com/clivern/picket/pkg/util"
 
 	"github.com/rs/zerolog/log"
 	"github.com/spf13/viper"
@@ -29,6 +30,8 @@ type Setup struct {
 // SetupRequest is the body you send when running setup.
 type SetupRequest struct {
 	PlatformEmail string `json:"platformEmail" validate:"required,email,min=4,max=60" label:"Platform Email"`
+	AdminEmail    string `json:"adminEmail" validate:"required,email,min=4,max=60" label:"Admin Email"`
+	AdminPassword string `json:"adminPassword" validate:"required,strong_password,min=8,max=60" label:"Admin Password"`
 }
 
 // NewSetup creates a Setup with the given repositories.
@@ -60,16 +63,23 @@ func (s *Setup) Install(req *SetupRequest) error {
 		return ErrPlatformAlreadyInstalled
 	}
 
-	err := s.UserRepository.Create(&db.User{
-		Name:            req.PlatformEmail,
-		Email:           req.PlatformEmail,
-		Provider:        db.UserProviderLocal,
-		Role:            db.UserRoleAdmin,
-		IsActive:        true,
-		IsEmailVerified: true,
-		LastLoginAt:     time.Now().UTC(),
-		Language:        db.UserLanguageEN,
-		Theme:           db.UserThemeDefault,
+	hpass, err := util.HashPassword(req.AdminPassword)
+	if err != nil {
+		log.Error().
+			Err(err).
+			Msg("Failed to hash admin password")
+		return fmt.Errorf("%w: hash admin password: %v", ErrFailedCompleteSetup, err)
+	}
+
+	err = s.UserRepository.Create(&db.User{
+		Name:        req.AdminEmail,
+		Email:       req.AdminEmail,
+		Password:    hpass,
+		Role:        db.UserRoleAdmin,
+		IsActive:    true,
+		LastLoginAt: time.Now().UTC(),
+		Language:    db.UserLanguageEN,
+		Theme:       db.UserThemeDefault,
 	})
 	if err != nil {
 		log.Error().
@@ -84,9 +94,8 @@ func (s *Setup) Install(req *SetupRequest) error {
 	}{
 		{"is_installed", "1"},
 		{"platform_name", viper.GetString("app.name")},
-		{"platform_url", viper.GetString("app.url")},
 		{"platform_email", req.PlatformEmail},
-		{"platform_description", "Picket."},
+		{"platform_description", "A Self-Hosted Camera Monitoring and Surveillance System"},
 		{"maintenance_mode", "0"},
 	}
 

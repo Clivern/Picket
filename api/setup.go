@@ -24,6 +24,7 @@ func (a *API) SetupAction(w http.ResponseWriter, r *http.Request) {
 
 	log.Info().
 		Str("platformEmail", req.PlatformEmail).
+		Str("adminEmail", req.AdminEmail).
 		Msg("New setup request")
 
 	err = a.Setup.Install(&req)
@@ -36,7 +37,7 @@ func (a *API) SetupAction(w http.ResponseWriter, r *http.Request) {
 
 		log.Error().
 			Err(err).
-			Str("platformEmail", req.PlatformEmail).
+			Str("adminEmail", req.AdminEmail).
 			Msg("Setup failed")
 		a.WriteJSON(w, http.StatusInternalServerError, map[string]any{
 			"errorMessage": locale.TR(r, "failed_complete_setup"),
@@ -46,7 +47,7 @@ func (a *API) SetupAction(w http.ResponseWriter, r *http.Request) {
 	}
 
 	log.Info().
-		Str("platformEmail", req.PlatformEmail).
+		Str("adminEmail", req.AdminEmail).
 		Msg("Platform setup completed")
 
 	a.WriteJSON(w, http.StatusOK, map[string]any{

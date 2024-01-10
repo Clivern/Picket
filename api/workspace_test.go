@@ -169,12 +169,6 @@ func TestUnitWorkspaceActions(t *testing.T) {
 		assert.Contains(t, w.Body.String(), `"id":"ws-1"`)
 	})
 
-	t.Run("get returns a workspace for an access key", func(t *testing.T) {
-		w := serve(newAPI(newStore()), false, http.MethodGet, "/api/v1/workspaces/ws-1", "")
-
-		assert.Equal(t, http.StatusOK, w.Code)
-	})
-
 	t.Run("get returns 404 for a non member", func(t *testing.T) {
 		store := newStore()
 		store.roles = map[db.Id]string{}

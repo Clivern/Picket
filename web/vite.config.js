@@ -13,6 +13,8 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    // hls.js is loaded only when a camera is opened, so its chunk is large by design
+    chunkSizeWarningLimit: 700,
   },
   server: {
     port: 3000,

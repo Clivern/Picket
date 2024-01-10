@@ -118,6 +118,11 @@ func toInviteResponse(inv *db.UserInvite, token string) *InviteResponse {
 
 // CreateInvite invites an email address to a workspace and sends the sign-in email.
 func (i *Invite) CreateInvite(workspaceId db.Id, user *db.User, req *CreateInviteRequest) (*InviteResponse, error) {
+	err := requireWorkspaceManager(i.WorkspaceRepository, workspaceId, user.Id)
+	if err != nil {
+		return nil, err
+	}
+
 	req.Email = strings.ToLower(strings.TrimSpace(req.Email))
 
 	existingUser, err := i.UserRepository.GetByEmail(req.Email)
@@ -216,6 +221,11 @@ func (i *Invite) CreateInvite(workspaceId db.Id, user *db.User, req *CreateInvit
 
 // ListInvites returns a page of a workspace's invites. Only owners and admins may list them.
 func (i *Invite) ListInvites(workspaceId db.Id, user *db.User, limit, offset int) (*ListInvitesResult, error) {
+	err := requireWorkspaceManager(i.WorkspaceRepository, workspaceId, user.Id)
+	if err != nil {
+		return nil, err
+	}
+
 	i.markExpired()
 
 	total, err := i.UserInviteRepository.CountByWorkspaceId(workspaceId)
@@ -246,6 +256,11 @@ func (i *Invite) ListInvites(workspaceId db.Id, user *db.User, limit, offset int
 
 // GetInvite returns one invite of a workspace. Only owners and admins may read it.
 func (i *Invite) GetInvite(workspaceId db.Id, user *db.User, inviteId db.Id) (*InviteResponse, error) {
+	err := requireWorkspaceManager(i.WorkspaceRepository, workspaceId, user.Id)
+	if err != nil {
+		return nil, err
+	}
+
 	i.markExpired()
 
 	invite, err := i.UserInviteRepository.GetById(inviteId)
@@ -266,6 +281,11 @@ func (i *Invite) GetInvite(workspaceId db.Id, user *db.User, inviteId db.Id) (*I
 
 // DeleteInvite revokes an invite of a workspace. Only owners and admins may revoke it.
 func (i *Invite) DeleteInvite(workspaceId db.Id, user *db.User, inviteId db.Id) error {
+	err := requireWorkspaceManager(i.WorkspaceRepository, workspaceId, user.Id)
+	if err != nil {
+		return err
+	}
+
 	invite, err := i.UserInviteRepository.GetById(inviteId)
 	if err != nil {
 		log.Error().

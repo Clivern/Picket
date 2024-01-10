@@ -55,10 +55,4 @@ func TestUnitProtectRoles(t *testing.T) {
 
 		assert.Equal(t, http.StatusNoContent, call(Config{Roles: roles}, ctx))
 	})
-
-	t.Run("rejects access key when user required", func(t *testing.T) {
-		ctx := WithAccessKeyContext(context.Background(), &db.AccessKey{Id: "k-1", WorkspaceId: db.Id("w-1")})
-
-		assert.Equal(t, http.StatusUnauthorized, call(Config{Roles: roles}, ctx))
-	})
 }

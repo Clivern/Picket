@@ -23,8 +23,8 @@ func TestUnitValidateParams(t *testing.T) {
 	router.Use(ValidateParams)
 	router.Get("/pods/{podName}", ok)
 	router.Route("/users/{userId}", func(r chi.Router) {
-		r.Route("/apiKeys", func(r chi.Router) {
-			r.Get("/{apiKeyId}", ok)
+		r.Route("/sessions", func(r chi.Router) {
+			r.Get("/{sessionId}", ok)
 		})
 	})
 
@@ -34,7 +34,7 @@ func TestUnitValidateParams(t *testing.T) {
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, httptest.NewRequest(
 			http.MethodGet,
-			fmt.Sprintf("/users/not-a-uuid/apiKeys/%s", valid),
+			fmt.Sprintf("/users/not-a-uuid/sessions/%s", valid),
 			nil,
 		))
 
@@ -42,22 +42,22 @@ func TestUnitValidateParams(t *testing.T) {
 		assert.Contains(t, w.Body.String(), "errorMessage")
 	})
 
-	t.Run("ValidateParams should see params from nested routers", func(t *testing.T) {
+	t.Run("ValidateParams should only check userId among nested params", func(t *testing.T) {
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, httptest.NewRequest(
 			http.MethodGet,
-			fmt.Sprintf("/users/%s/apiKeys/not-a-uuid", valid),
+			fmt.Sprintf("/users/%s/sessions/not-a-uuid", valid),
 			nil,
 		))
 
-		assert.Equal(t, http.StatusBadRequest, w.Code)
+		assert.Equal(t, http.StatusOK, w.Code)
 	})
 
 	t.Run("ValidateParams should pass well-formed UUID params through", func(t *testing.T) {
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, httptest.NewRequest(
 			http.MethodGet,
-			fmt.Sprintf("/users/%s/apiKeys/%s", valid, valid),
+			fmt.Sprintf("/users/%s/sessions/%s", valid, valid),
 			nil,
 		))
 

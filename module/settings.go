@@ -17,7 +17,6 @@ import (
 // UpdateSettingsRequest is the body for updating app settings.
 type UpdateSettingsRequest struct {
 	PlatformName        string `json:"platformName" validate:"required,max=100" label:"Platform Name"`
-	PlatformURL         string `json:"platformURL" validate:"required,url,max=255" label:"Platform URL"`
 	PlatformEmail       string `json:"platformEmail" validate:"required,email,max=255" label:"Platform Email"`
 	PlatformDescription string `json:"platformDescription" validate:"max=1024" label:"Platform Description"`
 	MaintenanceMode     bool   `json:"maintenanceMode" label:"Maintenance Mode"`
@@ -37,7 +36,6 @@ func NewSettings(config db.ConfigRepository) *Settings {
 func (s *Settings) Update(req *UpdateSettingsRequest) error {
 	updates := map[string]string{
 		"platform_name":        strings.TrimSpace(req.PlatformName),
-		"platform_url":         strings.TrimSpace(req.PlatformURL),
 		"platform_email":       strings.TrimSpace(req.PlatformEmail),
 		"platform_description": strings.TrimSpace(req.PlatformDescription),
 		"maintenance_mode":     lo.Ternary(req.MaintenanceMode, "1", "0"),
@@ -65,7 +63,6 @@ func (s *Settings) Update(req *UpdateSettingsRequest) error {
 func (s *Settings) GetSettings() (map[string]string, error) {
 	keys := []string{
 		"platform_name",
-		"platform_url",
 		"platform_email",
 		"platform_description",
 		"maintenance_mode",

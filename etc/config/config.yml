@@ -10,6 +10,9 @@ app:
   encryption:
     key: ${PICKET_ENCRYPTION_KEY:-}
 
+  recordings:
+    path: ${PICKET_RECORDINGS_PATH:-./data/recordings}
+
   ai:
     api_key: ${PICKET_AI_API_KEY:-}
     llm:
@@ -27,7 +30,7 @@ app:
     format: ${PICKET_SERVER_LOG_FORMAT:-json}
 
   database:
-    rw:
+    - read_write: false
       driver: ${PICKET_DATABASE_DRIVER:-postgres}
       host: ${PICKET_DATABASE_HOST:-postgres}
       port: ${PICKET_DATABASE_PORT:-5432}
@@ -37,8 +40,8 @@ app:
       max_open_conns: ${PICKET_DATABASE_MAX_OPEN_CONNS:-25}
       max_idle_conns: ${PICKET_DATABASE_MAX_IDLE_CONNS:-10}
       conn_max_lifetime: ${PICKET_DATABASE_CONN_MAX_LIFETIME:-300}
-    ro:
-    - driver: ${PICKET_DATABASE_DRIVER:-postgres}
+    - read_write: true
+      driver: ${PICKET_DATABASE_DRIVER:-postgres}
       host: ${PICKET_DATABASE_HOST:-postgres}
       port: ${PICKET_DATABASE_PORT:-5432}
       username: ${PICKET_DATABASE_USERNAME:-postgres}

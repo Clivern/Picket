@@ -7,10 +7,8 @@ package api
 import (
 	"github.com/clivern/picket/db"
 	"github.com/clivern/picket/module"
-	"github.com/clivern/picket/pkg/github"
-	"github.com/clivern/picket/pkg/google"
+	"github.com/clivern/picket/pkg/recorder"
 	"github.com/clivern/picket/pkg/resend"
-	"github.com/clivern/picket/pkg/util"
 
 	"github.com/spf13/viper"
 )
@@ -24,18 +22,15 @@ type API struct {
 	Profile   *module.Profile
 	Setup     *module.Setup
 	Settings  *module.Settings
-	APIKey    *module.APIKey
 	Me        *module.Me
 	User      *module.User
 	Workspace *module.Workspace
 	// WorkspaceMembers manages who belongs to a workspace and their roles
 	WorkspaceMembers *module.WorkspaceMembers
-	// AccessKey manages workspace access keys
-	AccessKey *module.AccessKey
 	// Invite manages workspace invites sent to email addresses
 	Invite *module.Invite
-	GitHub *github.OAuth
-	Google *google.OAuth
+	// Camera manages IP cameras in a workspace and their recordings
+	Camera *module.Camera
 }
 
 // New wires repositories and modules once for the process.
@@ -45,36 +40,22 @@ func New() *API {
 	users := db.NewUserRepository(conn)
 	sessions := db.NewSessionRepository(conn)
 	configs := db.NewConfigRepository(conn)
-	apiKeys := db.NewAPIKeyRepository(conn)
 	workspaces := db.NewWorkspaceRepository(conn)
 	workspaceMembers := db.NewWorkspaceMemberRepository(conn)
 	invites := db.NewUserInviteRepository(conn)
-	accessKeys := db.NewAccessKeyRepository(conn)
+	cameras := db.NewCameraRepository(conn)
 
 	a := &API{
 		Auth:             module.NewAuth(users, sessions, configs),
 		Profile:          module.NewProfile(users),
 		Setup:            module.NewSetup(configs, users),
 		Settings:         module.NewSettings(configs),
-		APIKey:           module.NewAPIKey(apiKeys),
-		Me:               module.NewMe(apiKeys, users),
+		Me:               module.NewMe(),
 		User:             module.NewUser(users, sessions, resend.NewMailer()),
 		Workspace:        module.NewWorkspace(workspaces),
 		WorkspaceMembers: module.NewWorkspaceMembers(workspaceMembers, workspaces, users),
-		AccessKey:        module.NewAccessKey(accessKeys, workspaces),
 		Invite:           module.NewInvite(invites, users, workspaces, workspaceMembers, resend.NewMailer()),
-		GitHub: github.NewOAuth(github.OAuthConfig{
-			ClientID:     viper.GetString("app.oauth.github.client_id"),
-			ClientSecret: viper.GetString("app.oauth.github.client_secret"),
-			RedirectURL:  util.AppURL("/api/v1/public/action/oauth/github/callback"),
-			Scopes:       []string{"read:user", "user:email"},
-		}),
-		Google: google.NewOAuth(google.OAuthConfig{
-			ClientID:     viper.GetString("app.oauth.google.client_id"),
-			ClientSecret: viper.GetString("app.oauth.google.client_secret"),
-			RedirectURL:  util.AppURL("/api/v1/public/action/oauth/google/callback"),
-			Scopes:       []string{"openid", "email", "profile"},
-		}),
+		Camera:           module.NewCamera(cameras, workspaces, recorder.New(viper.GetString("app.recordings.path"))),
 	}
 
 	Instance = a

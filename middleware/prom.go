@@ -103,26 +103,6 @@ var (
 
 	_ = promauto.NewGaugeFunc(
 		prometheus.GaugeOpts{
-			Name: "db_api_keys_total",
-			Help: "Current number of non-expired user API keys in database.",
-		},
-		func() float64 {
-			conn := db.GetDB()
-			if conn == nil {
-				return 0
-			}
-
-			count, err := db.NewAPIKeyRepository(conn).Count()
-			if err != nil {
-				return 0
-			}
-
-			return float64(count)
-		},
-	)
-
-	_ = promauto.NewGaugeFunc(
-		prometheus.GaugeOpts{
 			Name:        "db_async_tasks_total",
 			Help:        "Current number of async tasks by status in database.",
 			ConstLabels: prometheus.Labels{"status": "pending"},

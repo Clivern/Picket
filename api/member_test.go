@@ -122,12 +122,6 @@ func TestUnitMemberActions(t *testing.T) {
 		assert.Contains(t, w.Body.String(), `"total":1`)
 	})
 
-	t.Run("list works for an access key", func(t *testing.T) {
-		w := serve(newAPI("owner", newMembers()), false, http.MethodGet, "/api/v1/workspaces/ws-1/members", "")
-
-		assert.Equal(t, http.StatusOK, w.Code)
-	})
-
 	t.Run("list returns 404 for a non member", func(t *testing.T) {
 		w := serve(newAPI("", newMembers()), true, http.MethodGet, "/api/v1/workspaces/ws-1/members", "")
 

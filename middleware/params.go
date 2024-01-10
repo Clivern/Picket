@@ -34,7 +34,6 @@ func ValidateParams(next http.Handler) http.Handler {
 		// Only these params hold UUIDs
 		ids := []string{
 			"userId",
-			"apiKeyId",
 		}
 
 		for i, key := range match.URLParams.Keys {

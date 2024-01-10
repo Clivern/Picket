@@ -117,6 +117,11 @@ func (m *WorkspaceMembers) ListMembers(workspaceId db.Id, user *db.User, limit, 
 
 // UpdateMemberRole changes the role of a member. The owner's role cannot be changed.
 func (m *WorkspaceMembers) UpdateMemberRole(workspaceId db.Id, user *db.User, memberUserId db.Id, req *UpdateWorkspaceMemberRequest) (*WorkspaceMemberResponse, error) {
+	err := requireWorkspaceManager(m.WorkspaceRepository, workspaceId, user.Id)
+	if err != nil {
+		return nil, err
+	}
+
 	member, err := m.WorkspaceMemberRepository.GetByWorkspaceAndUser(workspaceId, memberUserId)
 	if err != nil {
 		log.Error().
@@ -163,6 +168,11 @@ func (m *WorkspaceMembers) UpdateMemberRole(workspaceId db.Id, user *db.User, me
 
 // RemoveMember removes a member from the workspace. The owner cannot be removed.
 func (m *WorkspaceMembers) RemoveMember(workspaceId db.Id, user *db.User, memberUserId db.Id) error {
+	err := requireWorkspaceManager(m.WorkspaceRepository, workspaceId, user.Id)
+	if err != nil {
+		return err
+	}
+
 	member, err := m.WorkspaceMemberRepository.GetByWorkspaceAndUser(workspaceId, memberUserId)
 	if err != nil {
 		log.Error().
@@ -193,6 +203,22 @@ func (m *WorkspaceMembers) RemoveMember(workspaceId db.Id, user *db.User, member
 		Str("workspaceId", workspaceId.String()).
 		Str("memberUserId", memberUserId.String()).
 		Msg("Workspace member removed")
+
+	return nil
+}
+
+// requireWorkspaceManager returns an error unless the user is an owner or admin of the workspace.
+func requireWorkspaceManager(workspaces db.WorkspaceRepository, workspaceId db.Id, userId db.Id) error {
+	membership, err := workspaces.GetForUser(workspaceId, userId)
+	if err != nil {
+		return fmt.Errorf("get workspace membership: %w", err)
+	}
+	if membership == nil {
+		return ErrWorkspaceNotFound
+	}
+	if membership.Role != db.WorkspaceRoleOwner && membership.Role != db.WorkspaceRoleAdmin {
+		return ErrWorkspaceForbidden
+	}
 
 	return nil
 }

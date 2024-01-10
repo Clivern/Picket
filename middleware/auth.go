@@ -17,7 +17,7 @@ import (
 	"github.com/samber/lo"
 )
 
-// Auth authenticates the request via API key or session cookie.
+// Auth authenticates the request via session cookie.
 func Auth() func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -29,57 +29,6 @@ func Auth() func(http.Handler) http.Handler {
 				}
 
 				next.ServeHTTP(w, r)
-				return
-			}
-
-			// API Key Check
-			apiKey := r.Header.Get("X-API-Key")
-			if lo.IsNotEmpty(apiKey) {
-				user, err := db.NewUserRepository(db.GetDB()).GetByAPIKey(apiKey)
-				if err != nil || user == nil || !user.IsActive {
-					log.Info().
-						Err(err).
-						Str("path", r.URL.Path).
-						Msg("API key validation failed")
-					util.WriteJSON(w, http.StatusUnauthorized, map[string]interface{}{
-						"errorMessage": locale.TR(r, "invalid_api_key"),
-					})
-					return
-				}
-
-				log.Info().
-					Str("path", r.URL.Path).
-					Msg("API key validated")
-
-				ctx := WithUserContext(r.Context(), user)
-				next.ServeHTTP(w, r.WithContext(ctx))
-				return
-			}
-
-			// Workspace Access Key Check
-			accessKeyValue := r.Header.Get("X-Access-Key")
-			if lo.IsNotEmpty(accessKeyValue) {
-				accessKey, err := module.NewAccessKey(
-					db.NewAccessKeyRepository(db.GetDB()),
-					db.NewWorkspaceRepository(db.GetDB()),
-				).AuthenticateAccessKey(accessKeyValue)
-				if err != nil {
-					log.Info().
-						Err(err).
-						Str("path", r.URL.Path).
-						Msg("Access key validation failed")
-					util.WriteJSON(w, http.StatusUnauthorized, map[string]interface{}{
-						"errorMessage": locale.TR(r, "invalid_access_key"),
-					})
-					return
-				}
-
-				log.Info().
-					Str("path", r.URL.Path).
-					Msg("Access key validated")
-
-				ctx := WithAccessKeyContext(r.Context(), accessKey)
-				next.ServeHTTP(w, r.WithContext(ctx))
 				return
 			}
 

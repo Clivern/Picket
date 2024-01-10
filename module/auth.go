@@ -22,6 +22,7 @@ import (
 
 var (
 	ErrAccountNotActive       = errors.New("account not active")
+	ErrInvalidCredentials     = errors.New("invalid credentials")
 	ErrMaintenanceModeEnabled = errors.New("maintenance mode enabled")
 	ErrFailedCheckMaintenance = errors.New("failed check maintenance")
 	ErrFailedCreateSession    = errors.New("failed create session")
@@ -32,19 +33,17 @@ var (
 	ErrFailedRevokeSessions = errors.New("failed revoke sessions")
 )
 
+// LoginRequest is the body you send to sign in with email and password.
+type LoginRequest struct {
+	Email    string `json:"email" validate:"required,email,min=4,max=60" label:"Email"`
+	Password string `json:"password" validate:"required,max=60" label:"Password"`
+}
+
 // LoginResult is returned on a successful login.
 type LoginResult struct {
 	User          *db.User
 	Session       *db.Session
 	CookieOptions *util.CookieOptions
-}
-
-// OAuthIdentity is a verified identity from an OAuth provider.
-type OAuthIdentity struct {
-	Provider       string
-	ProviderUserID string
-	Email          string
-	Name           string
 }
 
 // Auth handles user authentication and sessions.
@@ -63,109 +62,33 @@ func NewAuth(users db.UserRepository, sessions db.SessionRepository, config db.C
 	}
 }
 
-// LoginWithOAuth finds or creates a user from an OAuth identity and opens a session.
-func (a *Auth) LoginWithOAuth(ctx context.Context, identity *OAuthIdentity) (*LoginResult, error) {
-	user, err := a.UserRepository.GetByProvider(identity.Provider, identity.ProviderUserID)
+// LoginWithPassword checks the email and password, then opens a session.
+func (a *Auth) LoginWithPassword(ctx context.Context, email, password string) (*LoginResult, error) {
+	user, err := a.UserRepository.GetByEmail(email)
 	if err != nil {
 		log.Error().
 			Err(err).
-			Str("provider", identity.Provider).
-			Msg("Failed to get user by provider")
-		return nil, fmt.Errorf("get user by provider: %w", err)
-	}
-
-	foundByProvider := user != nil
-
-	if user == nil {
-		user, err = a.UserRepository.GetByEmail(identity.Email)
-		if err != nil {
-			log.Error().
-				Err(err).
-				Str("provider", identity.Provider).
-				Msg("Failed to get user by email")
-			return nil, fmt.Errorf("get user by email: %w", err)
-		}
-	}
-
-	if user != nil && !foundByProvider && (user.Provider == db.UserProviderLocal || lo.IsEmpty(user.Provider)) {
-		providerUserID := identity.ProviderUserID
-		user.Provider = identity.Provider
-		user.ProviderUserId = &providerUserID
-		user.IsEmailVerified = true
-		if lo.IsNotEmpty(identity.Name) {
-			user.Name = identity.Name
-		}
-
-		err = a.UserRepository.Update(user)
-		if err != nil {
-			log.Error().
-				Err(err).
-				Str("userId", user.Id.String()).
-				Str("provider", identity.Provider).
-				Msg("Failed to convert local user to oauth")
-			return nil, fmt.Errorf("convert local user to oauth: %w", err)
-		}
-
-		log.Info().
-			Str("userId", user.Id.String()).
-			Str("provider", identity.Provider).
-			Msg("Local user converted to oauth")
+			Msg("Failed to get user by email")
+		return nil, fmt.Errorf("get user by email: %w", err)
 	}
 
 	if user == nil {
-		pwd, err := util.GenerateSecureToken(20)
-		if err != nil {
-			log.Error().
-				Err(err).
-				Str("provider", identity.Provider).
-				Msg("Failed to generate oauth password")
-			return nil, fmt.Errorf("generate oauth password: %w", err)
-		}
+		log.Info().
+			Msg("Login rejected: unknown email")
+		return nil, ErrInvalidCredentials
+	}
 
-		hpass, err := util.HashPassword(pwd)
-		if err != nil {
-			log.Error().
-				Err(err).
-				Str("provider", identity.Provider).
-				Msg("Failed to hash oauth password")
-			return nil, fmt.Errorf("hash oauth password: %w", err)
-		}
-
-		now := time.Now().UTC()
-		providerUserID := identity.ProviderUserID
-		user = &db.User{
-			Name:            GetDisplayName(identity),
-			Email:           identity.Email,
-			Password:        hpass,
-			Provider:        identity.Provider,
-			ProviderUserId:  &providerUserID,
-			Role:            db.UserRoleRegular,
-			IsActive:        true,
-			IsEmailVerified: true,
-			LastLoginAt:     now,
-			Language:        db.UserLanguageEN,
-			Theme:           db.UserThemeDefault,
-		}
-
-		err = a.UserRepository.Create(user)
-		if err != nil {
-			log.Error().
-				Err(err).
-				Str("provider", identity.Provider).
-				Msg("Failed to create oauth user")
-			return nil, fmt.Errorf("create oauth user: %w", err)
-		}
-
+	if !util.ComparePassword(user.Password, password) {
 		log.Info().
 			Str("userId", user.Id.String()).
-			Str("provider", identity.Provider).
-			Msg("OAuth user created")
+			Msg("Login rejected: wrong password")
+		return nil, ErrInvalidCredentials
 	}
 
 	if !user.IsActive {
 		log.Warn().
 			Str("userId", user.Id.String()).
-			Msg("OAuth login rejected for inactive user")
+			Msg("Login rejected for inactive user")
 		return nil, ErrAccountNotActive
 	}
 
@@ -242,16 +165,6 @@ func (a *Auth) LoginWithOAuth(ctx context.Context, identity *OAuthIdentity) (*Lo
 		Session:       session,
 		CookieOptions: cookieOptions,
 	}, nil
-}
-
-// GetDisplayName prefers the provider name and falls back to the email local part.
-func GetDisplayName(identity *OAuthIdentity) string {
-	name := identity.Name
-	if lo.IsEmpty(name) {
-		name, _, _ = strings.Cut(identity.Email, "@")
-	}
-
-	return name
 }
 
 // LogoutByToken revokes all sessions of the user that owns the session token.

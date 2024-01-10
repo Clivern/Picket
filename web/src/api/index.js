@@ -18,7 +18,7 @@ api.interceptors.request.use((config) => {
 })
 
 // Endpoints and pages where a 401 does not redirect to login
-const noRedirectUrls = ['public/action/logout']
+const noRedirectUrls = ['public/action/logout', 'public/action/login']
 const publicPages = ['/', '/login', '/setup']
 
 // Response interceptor
@@ -45,6 +45,7 @@ export const health_api = {
 
 // API endpoints for the current user's session and profile
 export const auth_api = {
+  login: (data) => api.post('public/action/login', data),
   logout: () => api.post('public/action/logout'),
   me: () => api.get('/me'),
   getProfile: () => api.get('/action/profile'),
@@ -66,6 +67,16 @@ export const workspace_api = {
   delete: (id) => api.delete(`/workspaces/${id}`),
 }
 
+// API endpoints for IP cameras in a workspace
+export const camera_api = {
+  list: (workspaceId) => api.get(`/workspaces/${workspaceId}/cameras`),
+  get: (workspaceId, cameraId) => api.get(`/workspaces/${workspaceId}/cameras/${cameraId}`),
+  create: (workspaceId, data) => api.post(`/workspaces/${workspaceId}/cameras`, data),
+  update: (workspaceId, cameraId, data) => api.put(`/workspaces/${workspaceId}/cameras/${cameraId}`, data),
+  remove: (workspaceId, cameraId) => api.delete(`/workspaces/${workspaceId}/cameras/${cameraId}`),
+  liveUrl: (workspaceId, cameraId) => `/api/v1/workspaces/${workspaceId}/cameras/${cameraId}/live/index.m3u8`,
+}
+
 // API endpoints for workspace members and their roles
 export const workspace_members_api = {
   list: (workspaceId, params) => api.get(`/workspaces/${workspaceId}/members`, { params }),
@@ -78,13 +89,6 @@ export const workspace_invite_api = {
   list: (workspaceId, params) => api.get(`/workspaces/${workspaceId}/invites`, { params }),
   create: (workspaceId, data) => api.post(`/workspaces/${workspaceId}/invites`, data),
   delete: (workspaceId, id) => api.delete(`/workspaces/${workspaceId}/invites/${id}`),
-}
-
-// API endpoints for workspace access keys (owners and admins only)
-export const workspace_access_keys_api = {
-  list: (workspaceId, params) => api.get(`/workspaces/${workspaceId}/accessKeys`, { params }),
-  create: (workspaceId, data) => api.post(`/workspaces/${workspaceId}/accessKeys`, data),
-  delete: (workspaceId, id) => api.delete(`/workspaces/${workspaceId}/accessKeys/${id}`),
 }
 
 // API endpoints for settings
@@ -100,12 +104,5 @@ export const users_api = {
   create: (data) => api.post('/users', data),
   update: (id, data) => api.put(`/users/${id}`, data),
   delete: (id) => api.delete(`/users/${id}`),
-}
-
-// API endpoints for current user's API keys
-export const api_keys_api = {
-  list: (params) => api.get('/apiKeys', { params }),
-  create: (data) => api.post('/apiKeys', data),
-  delete: (id) => api.delete(`/apiKeys/${id}`),
 }
 

@@ -15,8 +15,13 @@
           :class="sizeClass"
           @keydown.tab="trapFocus"
         >
-          <h2 :id="titleId" class="text-lg font-semibold text-theme-text">{{ title }}</h2>
-          <p v-if="description" class="mt-1 text-sm text-theme-textLight">{{ description }}</p>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 :id="titleId" class="truncate text-lg font-semibold text-theme-text">{{ title }}</h2>
+              <p v-if="description" class="mt-1 text-sm text-theme-textLight">{{ description }}</p>
+            </div>
+            <slot name="actions" />
+          </div>
 
           <div
             v-if="error"
@@ -47,7 +52,7 @@ const props = defineProps({
 
 const emit = defineEmits(['close'])
 
-const SIZE_CLASSES = { sm: 'max-w-sm', lg: 'max-w-lg', xl: 'max-w-3xl' }
+const SIZE_CLASSES = { sm: 'max-w-sm', lg: 'max-w-lg', xl: 'max-w-3xl', '2xl': 'max-w-6xl' }
 const sizeClass = computed(() => SIZE_CLASSES[props.size] ?? SIZE_CLASSES.lg)
 
 const FOCUSABLE =

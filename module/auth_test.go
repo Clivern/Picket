@@ -9,15 +9,21 @@ import (
 	"testing"
 
 	"github.com/clivern/picket/db"
+	"github.com/clivern/picket/pkg/util"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 func TestUnitAuth(t *testing.T) {
+	const password = "correct-horse-1"
+
 	newAuth := func(role string, active bool, maintenance string) (*Auth, *fakeUsers, *fakeSessions) {
+		hash, err := util.HashPassword(password)
+		require.NoError(t, err)
+
 		users := &fakeUsers{byId: map[db.Id]*db.User{
-			"u-1": {Id: "u-1", Email: "ops@example.com", Role: role, IsActive: active},
+			"u-1": {Id: "u-1", Name: "Ops", Email: "ops@example.com", Password: hash, Role: role, IsActive: active},
 		}}
 		sessions := &fakeSessions{}
 		configs := &fakeConfigs{values: map[string]string{"maintenance_mode": maintenance}}
@@ -25,21 +31,14 @@ func TestUnitAuth(t *testing.T) {
 		return NewAuth(users, sessions, configs), users, sessions
 	}
 
-	t.Run("oauth login links a local user on first login", func(t *testing.T) {
+	t.Run("password login opens a session and records the client", func(t *testing.T) {
 		auth, users, sessions := newAuth(db.UserRoleRegular, true, "0")
 		ctx := WithAppCtx(context.Background(), NewAppCtx("req-1", "curl", "10.0.0.1", nil))
 
-		result, err := auth.LoginWithOAuth(ctx, &OAuthIdentity{
-			Provider:       db.UserProviderGithub,
-			ProviderUserID: "github-1",
-			Email:          "ops@example.com",
-			Name:           "Ops",
-		})
+		result, err := auth.LoginWithPassword(ctx, "ops@example.com", password)
 		require.NoError(t, err)
 
 		assert.Equal(t, db.Id("u-1"), result.User.Id)
-		assert.Equal(t, "Ops", users.byId["u-1"].Name)
-		assert.Equal(t, db.UserProviderGithub, users.byId["u-1"].Provider)
 		require.Len(t, sessions.created, 1)
 		assert.Equal(t, "10.0.0.1", *sessions.created[0].IPAddress)
 		assert.Equal(t, "curl", *sessions.created[0].UserAgent)
@@ -47,83 +46,45 @@ func TestUnitAuth(t *testing.T) {
 		assert.Equal(t, 0, result.CookieOptions.MaxAge)
 	})
 
-	t.Run("oauth login finds returning users by provider", func(t *testing.T) {
-		auth, users, sessions := newAuth(db.UserRoleRegular, true, "0")
-		providerUserID := "github-1"
-		users.byId["u-1"].Provider = db.UserProviderGithub
-		users.byId["u-1"].ProviderUserId = &providerUserID
+	t.Run("password login rejects an unknown email", func(t *testing.T) {
+		auth, _, sessions := newAuth(db.UserRoleRegular, true, "0")
 
-		result, err := auth.LoginWithOAuth(context.Background(), &OAuthIdentity{
-			Provider:       db.UserProviderGithub,
-			ProviderUserID: "github-1",
-			Email:          "changed@example.com",
-			Name:           "Ops",
-		})
-		require.NoError(t, err)
-
-		assert.Equal(t, db.Id("u-1"), result.User.Id)
-		require.Len(t, sessions.created, 1)
+		_, err := auth.LoginWithPassword(context.Background(), "nobody@example.com", password)
+		assert.ErrorIs(t, err, ErrInvalidCredentials)
+		assert.Empty(t, sessions.created)
 	})
 
-	t.Run("oauth login creates a user for a new email", func(t *testing.T) {
-		auth, users, sessions := newAuth(db.UserRoleRegular, true, "0")
+	t.Run("password login rejects a wrong password", func(t *testing.T) {
+		auth, _, sessions := newAuth(db.UserRoleRegular, true, "0")
 
-		result, err := auth.LoginWithOAuth(context.Background(), &OAuthIdentity{
-			Provider:       db.UserProviderGoogle,
-			ProviderUserID: "google-1",
-			Email:          "new@example.com",
-			Name:           "",
-		})
-		require.NoError(t, err)
-
-		assert.Equal(t, "new", result.User.Name)
-		assert.Equal(t, "new@example.com", result.User.Email)
-		assert.Equal(t, db.UserProviderGoogle, result.User.Provider)
-		assert.Equal(t, db.UserRoleRegular, result.User.Role)
-		assert.True(t, result.User.IsActive)
-		assert.True(t, result.User.IsEmailVerified)
-		require.Len(t, users.created, 1)
-		require.Len(t, sessions.created, 1)
-		assert.Equal(t, users.created[0].Id, sessions.created[0].UserId)
+		_, err := auth.LoginWithPassword(context.Background(), "ops@example.com", "wrong-password-1")
+		assert.ErrorIs(t, err, ErrInvalidCredentials)
+		assert.Empty(t, sessions.created)
 	})
 
-	t.Run("oauth login rejects an inactive user", func(t *testing.T) {
+	t.Run("password login rejects an inactive user", func(t *testing.T) {
 		auth, _, _ := newAuth(db.UserRoleRegular, false, "0")
 
-		_, err := auth.LoginWithOAuth(context.Background(), &OAuthIdentity{
-			Provider:       db.UserProviderGithub,
-			ProviderUserID: "github-1",
-			Email:          "ops@example.com",
-		})
+		_, err := auth.LoginWithPassword(context.Background(), "ops@example.com", password)
 		assert.ErrorIs(t, err, ErrAccountNotActive)
 	})
 
 	t.Run("maintenance mode blocks non-admins only", func(t *testing.T) {
-		identity := &OAuthIdentity{
-			Provider:       db.UserProviderGithub,
-			ProviderUserID: "github-1",
-			Email:          "ops@example.com",
-		}
-
 		auth, _, _ := newAuth(db.UserRoleRegular, true, "1")
 
-		_, err := auth.LoginWithOAuth(context.Background(), identity)
+		_, err := auth.LoginWithPassword(context.Background(), "ops@example.com", password)
 		assert.ErrorIs(t, err, ErrMaintenanceModeEnabled)
 
 		auth, _, _ = newAuth(db.UserRoleAdmin, true, "1")
 
-		_, err = auth.LoginWithOAuth(context.Background(), identity)
+		_, err = auth.LoginWithPassword(context.Background(), "ops@example.com", password)
 		assert.NoError(t, err)
 	})
 
 	t.Run("logout by token revokes the session owner and ignores unknown tokens", func(t *testing.T) {
 		auth, _, sessions := newAuth(db.UserRoleRegular, true, "0")
 
-		result, err := auth.LoginWithOAuth(context.Background(), &OAuthIdentity{
-			Provider:       db.UserProviderGithub,
-			ProviderUserID: "github-1",
-			Email:          "ops@example.com",
-		})
+		result, err := auth.LoginWithPassword(context.Background(), "ops@example.com", password)
 		require.NoError(t, err)
 
 		require.NoError(t, auth.LogoutByToken("unknown"))

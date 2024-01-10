@@ -55,33 +55,26 @@ func SetupServer(Static embed.FS, a *api.API) http.Handler {
 	})
 
 	r.Group(func(r chi.Router) { // public — no auth required
-		r.Get("/api/v1/public/_health", a.HealthAction)                                   // liveness probe
-		r.Get("/api/v1/public/_ready", a.ReadyAction)                                     // readiness probe (db, deps)
-		r.Post("/api/v1/public/action/setup", a.SetupAction)                              // initial app setup
-		r.Get("/api/v1/public/action/setup/status", a.SetupStatusAction)                  // setup completion status
-		r.Post("/api/v1/public/action/logout", a.LogoutAction)                            // user logout
-		r.Get("/api/v1/public/action/oauth/github", a.GitHubOAuthStartAction)             // start GitHub sign-in
-		r.Get("/api/v1/public/action/oauth/github/callback", a.GitHubOAuthCallbackAction) // GitHub sign-in callback
-		r.Get("/api/v1/public/action/oauth/google", a.GoogleOAuthStartAction)             // start Google sign-in
-		r.Get("/api/v1/public/action/oauth/google/callback", a.GoogleOAuthCallbackAction) // Google sign-in callback
+		r.Get("/api/v1/public/_health", a.HealthAction)                  // liveness probe
+		r.Get("/api/v1/public/_ready", a.ReadyAction)                    // readiness probe (db, deps)
+		r.Post("/api/v1/public/action/setup", a.SetupAction)             // initial app setup
+		r.Get("/api/v1/public/action/setup/status", a.SetupStatusAction) // setup completion status
+		r.Post("/api/v1/public/action/logout", a.LogoutAction)           // user logout
+		r.Post("/api/v1/public/action/login", a.LoginAction)             // sign in with email and password
 	})
 	r.Get("/api/v1/me", a.GetMeAction) // current authenticated user
-	r.Group(func(r chi.Router) {       // user profile
+	r.Group(func(r chi.Router) {       // user profile — read-only users may view but not change
 		r.Use(middleware.Protect(middleware.Config{Roles: []string{db.UserRoleAdmin, db.UserRoleRegular, db.UserRoleReadOnly}}))
-		r.Get("/api/v1/action/profile", a.GetProfileAction)    // get user profile
+		r.Get("/api/v1/action/profile", a.GetProfileAction) // get user profile
+	})
+	r.Group(func(r chi.Router) { // user profile updates — read-only users excluded
+		r.Use(middleware.Protect(middleware.Config{Roles: []string{db.UserRoleAdmin, db.UserRoleRegular}}))
 		r.Put("/api/v1/action/profile", a.UpdateProfileAction) // update user profile
 	})
 	r.Group(func(r chi.Router) { // app settings — admin only
 		r.Use(middleware.Protect(middleware.Config{Roles: []string{db.UserRoleAdmin}}))
 		r.Put("/api/v1/action/settings", a.UpdateSettingsAction) // update app settings
 		r.Get("/api/v1/action/settings", a.GetSettingsAction)    // get app settings
-	})
-	r.Group(func(r chi.Router) { // user API keys
-		r.Use(middleware.Protect(middleware.Config{Roles: []string{db.UserRoleAdmin, db.UserRoleRegular}}))
-		r.Post("/api/v1/apiKeys", a.CreateUserAPIKeyAction)              // create user API key
-		r.Get("/api/v1/apiKeys", a.ListUserAPIKeysAction)                // list user API keys
-		r.Get("/api/v1/apiKeys/{apiKeyId}", a.GetUserAPIKeyAction)       // get user API key
-		r.Delete("/api/v1/apiKeys/{apiKeyId}", a.DeleteUserAPIKeyAction) // delete user API key
 	})
 	r.Group(func(r chi.Router) { // users — admin only
 		r.Use(middleware.Protect(middleware.Config{Roles: []string{db.UserRoleAdmin}}))
@@ -94,8 +87,11 @@ func SetupServer(Static embed.FS, a *api.API) http.Handler {
 
 	r.Group(func(r chi.Router) { // workspaces — any signed-in user, limited to workspaces they belong to
 		r.Use(middleware.Protect(middleware.Config{Roles: []string{db.UserRoleAdmin, db.UserRoleRegular, db.UserRoleReadOnly}}))
+		r.Get("/api/v1/workspaces", a.ListWorkspacesAction) // list user workspaces
+	})
+	r.Group(func(r chi.Router) { // workspace changes — read-only users excluded
+		r.Use(middleware.Protect(middleware.Config{Roles: []string{db.UserRoleAdmin, db.UserRoleRegular}}))
 		r.Post("/api/v1/workspaces", a.CreateWorkspaceAction)                 // create workspace
-		r.Get("/api/v1/workspaces", a.ListWorkspacesAction)                   // list user workspaces
 		r.Put("/api/v1/workspaces/{workspaceId}", a.UpdateWorkspaceAction)    // update workspace
 		r.Delete("/api/v1/workspaces/{workspaceId}", a.DeleteWorkspaceAction) // delete workspace
 	})
@@ -103,25 +99,62 @@ func SetupServer(Static embed.FS, a *api.API) http.Handler {
 	r.With(middleware.Protect(middleware.Config{
 		Roles:     []string{db.UserRoleAdmin, db.UserRoleRegular, db.UserRoleReadOnly},
 		Workspace: true,
-		Perm:      module.AccessKeyPermissionWorkspaceRead,
-	})).Get("/api/v1/workspaces/{workspaceId}", a.GetWorkspaceAction) // get workspace, by member or access key
+	})).Get("/api/v1/workspaces/{workspaceId}", a.GetWorkspaceAction) // get workspace, by member
 	r.With(middleware.Protect(middleware.Config{
 		Roles:     []string{db.UserRoleAdmin, db.UserRoleRegular, db.UserRoleReadOnly},
 		Workspace: true,
-		Perm:      module.AccessKeyPermissionMembersRead,
-	})).Get("/api/v1/workspaces/{workspaceId}/members", a.ListWorkspaceMembersAction) // list members, by member or access key
+	})).Get("/api/v1/workspaces/{workspaceId}/members", a.ListWorkspaceMembersAction) // list members, by member
 
-	// Workspace management: owners and admins only, enforced per route by its permission.
-	r.With(managePerm(module.PermissionMembersManage)).Post("/api/v1/workspaces/{workspaceId}/invites", a.CreateInviteAction)                             // invite a user by email
-	r.With(managePerm(module.PermissionMembersManage)).Get("/api/v1/workspaces/{workspaceId}/invites", a.ListInvitesAction)                               // list invites
-	r.With(managePerm(module.PermissionMembersManage)).Get("/api/v1/workspaces/{workspaceId}/invites/{inviteId}", a.GetInviteAction)                      // get invite
-	r.With(managePerm(module.PermissionMembersManage)).Delete("/api/v1/workspaces/{workspaceId}/invites/{inviteId}", a.DeleteInviteAction)                // revoke invite
-	r.With(managePerm(module.PermissionMembersManage)).Put("/api/v1/workspaces/{workspaceId}/members/{memberUserId}", a.UpdateWorkspaceMemberAction)      // update member role
-	r.With(managePerm(module.PermissionMembersManage)).Delete("/api/v1/workspaces/{workspaceId}/members/{memberUserId}", a.RemoveWorkspaceMemberAction)   // remove member
-	r.With(managePerm(module.PermissionAccessKeysManage)).Post("/api/v1/workspaces/{workspaceId}/accessKeys", a.CreateWorkspaceAccessKeyAction)           // create access key
-	r.With(managePerm(module.PermissionAccessKeysManage)).Get("/api/v1/workspaces/{workspaceId}/accessKeys", a.ListWorkspaceAccessKeysAction)             // list access keys
-	r.With(managePerm(module.PermissionAccessKeysManage)).Get("/api/v1/workspaces/{workspaceId}/accessKeys/{keyId}", a.GetWorkspaceAccessKeyAction)       // get access key
-	r.With(managePerm(module.PermissionAccessKeysManage)).Delete("/api/v1/workspaces/{workspaceId}/accessKeys/{keyId}", a.DeleteWorkspaceAccessKeyAction) // revoke access key
+	r.With(middleware.Protect(middleware.Config{
+		Roles:     []string{db.UserRoleAdmin, db.UserRoleRegular, db.UserRoleReadOnly},
+		Workspace: true,
+	})).Get("/api/v1/workspaces/{workspaceId}/cameras", a.ListCamerasAction) // list cameras, by member
+	r.With(middleware.Protect(middleware.Config{
+		Roles:     []string{db.UserRoleAdmin, db.UserRoleRegular, db.UserRoleReadOnly},
+		Workspace: true,
+	})).Get("/api/v1/workspaces/{workspaceId}/cameras/{cameraId}", a.GetCameraAction) // get camera, by member
+	r.With(middleware.Protect(middleware.Config{
+		Roles:     []string{db.UserRoleAdmin, db.UserRoleRegular, db.UserRoleReadOnly},
+		Workspace: true,
+	})).Get("/api/v1/workspaces/{workspaceId}/cameras/{cameraId}/live/{file}", a.ServeCameraLiveAction) // live HLS playlist and segments, by member
+	r.With(middleware.Protect(middleware.Config{
+		Roles:     []string{db.UserRoleAdmin, db.UserRoleRegular},
+		Workspace: true,
+	})).Post("/api/v1/workspaces/{workspaceId}/cameras", a.CreateCameraAction) // add camera and start recording
+	r.With(middleware.Protect(middleware.Config{
+		Roles:     []string{db.UserRoleAdmin, db.UserRoleRegular},
+		Workspace: true,
+	})).Put("/api/v1/workspaces/{workspaceId}/cameras/{cameraId}", a.UpdateCameraAction) // edit camera and restart recording
+	r.With(middleware.Protect(middleware.Config{
+		Roles:     []string{db.UserRoleAdmin, db.UserRoleRegular},
+		Workspace: true,
+	})).Delete("/api/v1/workspaces/{workspaceId}/cameras/{cameraId}", a.DeleteCameraAction) // stop and remove camera
+
+	// Workspace management: owners and admins only, enforced by the module.
+	r.With(middleware.Protect(middleware.Config{
+		Roles:     []string{db.UserRoleAdmin, db.UserRoleRegular},
+		Workspace: true,
+	})).Post("/api/v1/workspaces/{workspaceId}/invites", a.CreateInviteAction) // invite a user by email
+	r.With(middleware.Protect(middleware.Config{
+		Roles:     []string{db.UserRoleAdmin, db.UserRoleRegular, db.UserRoleReadOnly},
+		Workspace: true,
+	})).Get("/api/v1/workspaces/{workspaceId}/invites", a.ListInvitesAction) // list invites
+	r.With(middleware.Protect(middleware.Config{
+		Roles:     []string{db.UserRoleAdmin, db.UserRoleRegular, db.UserRoleReadOnly},
+		Workspace: true,
+	})).Get("/api/v1/workspaces/{workspaceId}/invites/{inviteId}", a.GetInviteAction) // get invite
+	r.With(middleware.Protect(middleware.Config{
+		Roles:     []string{db.UserRoleAdmin, db.UserRoleRegular},
+		Workspace: true,
+	})).Delete("/api/v1/workspaces/{workspaceId}/invites/{inviteId}", a.DeleteInviteAction) // revoke invite
+	r.With(middleware.Protect(middleware.Config{
+		Roles:     []string{db.UserRoleAdmin, db.UserRoleRegular},
+		Workspace: true,
+	})).Put("/api/v1/workspaces/{workspaceId}/members/{memberUserId}", a.UpdateWorkspaceMemberAction) // update member role
+	r.With(middleware.Protect(middleware.Config{
+		Roles:     []string{db.UserRoleAdmin, db.UserRoleRegular},
+		Workspace: true,
+	})).Delete("/api/v1/workspaces/{workspaceId}/members/{memberUserId}", a.RemoveWorkspaceMemberAction) // remove member
 
 	r.With(middleware.BasicAuth(
 		viper.GetString("app.metrics.username"),
@@ -175,6 +208,13 @@ func RunServer(Static embed.FS) error {
 
 	a := api.New()
 	handler := SetupServer(Static, a)
+
+	defer a.Camera.StopAll()
+
+	err = a.Camera.ResumeCameras()
+	if err != nil {
+		return fmt.Errorf("failed to resume cameras: %w", err)
+	}
 
 	err = module.StartBus()
 	if err != nil {
@@ -247,13 +287,4 @@ func RunServer(Static embed.FS) error {
 	}
 
 	return nil
-}
-
-// managePerm guards a workspace management route with a permission that only owners and admins hold.
-func managePerm(permission string) func(http.Handler) http.Handler {
-	return middleware.Protect(middleware.Config{
-		Roles:     []string{db.UserRoleAdmin, db.UserRoleRegular, db.UserRoleReadOnly},
-		Workspace: true,
-		Perm:      permission,
-	})
 }

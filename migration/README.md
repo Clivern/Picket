@@ -18,11 +18,8 @@ Every table has a UUID `id` primary key. Tables suffixed `_meta` are key/value e
 | `name` | VARCHAR(60) | no |  |  |
 | `email` | VARCHAR(60) | no |  | unique |
 | `pwd_hash` | VARCHAR(200) | no |  |  |
-| `provider` | VARCHAR(20) | no | `'local'` |  |
-| `provider_user_id` | VARCHAR(255) | yes |  |  |
 | `role` | VARCHAR(20) | no | `'regular'` |  |
 | `is_active` | BOOLEAN | yes | `true` |  |
-| `is_email_verified` | BOOLEAN | yes | `false` |  |
 | `last_login_at` | TIMESTAMP | yes |  |  |
 | `language` | VARCHAR(20) | no | `'en'` |  |
 | `theme` | VARCHAR(20) | no | `'default'` |  |
@@ -59,20 +56,6 @@ Every table has a UUID `id` primary key. Tables suffixed `_meta` are key/value e
 | `updated_at` | TIMESTAMP | yes | `now() UTC` |  |
 
 - Index: `idx_user_sessions_token` on `(token)`
-
-### `user_api_keys`
-
-| Column | Type | Nullable | Default | Notes |
-|---|---|---|---|---|
-| `id` | UUID | no |  | primary key |
-| `user_id` | UUID | no |  | → `users.id` (cascade) |
-| `name` | VARCHAR(60) | no |  |  |
-| `token` | VARCHAR(100) | no |  | unique |
-| `expires_at` | TIMESTAMP | yes |  |  |
-| `created_at` | TIMESTAMP | yes | `now() UTC` |  |
-| `updated_at` | TIMESTAMP | yes | `now() UTC` |  |
-
-- Index: `idx_user_api_keys_token` on `(token)`
 
 ## Global
 
@@ -129,6 +112,5 @@ Every table has a UUID `id` primary key. Tables suffixed `_meta` are key/value e
 erDiagram
     users ||--o{ users_meta : has
     users ||--o{ user_sessions : has
-    users ||--o{ user_api_keys : has
     async_tasks ||--o{ async_tasks_meta : has
 ```

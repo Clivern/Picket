@@ -42,7 +42,6 @@ func TestUnitIsAssetPath(t *testing.T) {
 
 func TestUnitRequestContext(t *testing.T) {
 	user := &db.User{Id: "u-1"}
-	key := &db.AccessKey{Id: "k-1"}
 	workspace := &db.Workspace{Id: "w-1"}
 
 	ctx := WithUserContext(context.Background(), user)
@@ -51,14 +50,6 @@ func TestUnitRequestContext(t *testing.T) {
 	assert.Equal(t, user, got)
 
 	_, ok = GetUserFromContext(context.Background())
-	assert.False(t, ok)
-
-	ctx = WithAccessKeyContext(context.Background(), key)
-	gotKey, ok := GetAccessKeyFromContext(ctx)
-	assert.True(t, ok)
-	assert.Equal(t, key, gotKey)
-
-	_, ok = GetAccessKeyFromContext(context.Background())
 	assert.False(t, ok)
 
 	ctx = context.WithValue(context.Background(), ContextKeyWorkspace, workspace)

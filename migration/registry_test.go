@@ -14,7 +14,7 @@ import (
 func TestUnitMigrationsChained(t *testing.T) {
 	migrations := GetAll()
 
-	require.Len(t, migrations, 13)
+	require.Len(t, migrations, 11)
 
 	for i, migration := range migrations {
 		assert.NotEmpty(t, migration.Version)

@@ -138,7 +138,7 @@ func (r *WorkspaceRepositoryPostgres) CreateWithOwner(workspace *Workspace, owne
 	return err
 }
 
-// GetById returns a workspace without a role, for requests authorized by an access key
+// GetById returns a workspace without a role
 func (r *WorkspaceRepositoryPostgres) GetById(id Id) (*Workspace, error) {
 	return QueryOne(
 		r.db,

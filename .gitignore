@@ -26,3 +26,6 @@ coverage.html
 # Binary
 picket
 ngrok.yml
+
+# Local camera recordings and live streams
+data/

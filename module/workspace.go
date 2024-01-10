@@ -115,24 +115,6 @@ func (w *Workspace) GetWorkspace(userId db.Id, workspaceId db.Id) (*db.Workspace
 	return workspace, nil
 }
 
-// GetWorkspaceForAccessKey returns a workspace for a request authorized by a workspace access key.
-func (w *Workspace) GetWorkspaceForAccessKey(workspaceId db.Id) (*db.Workspace, error) {
-	workspace, err := w.WorkspaceRepository.GetById(workspaceId)
-	if err != nil {
-		log.Error().
-			Err(err).
-			Str("workspaceId", workspaceId.String()).
-			Msg("Failed to get workspace")
-		return nil, fmt.Errorf("get workspace: %w", err)
-	}
-
-	if workspace == nil {
-		return nil, ErrWorkspaceNotFound
-	}
-
-	return workspace, nil
-}
-
 // UpdateWorkspace renames a workspace. Only owners and admins of the workspace may rename it.
 func (w *Workspace) UpdateWorkspace(userId db.Id, workspaceId db.Id, req *WorkspaceRequest) (*db.Workspace, error) {
 	workspace, err := w.GetWorkspace(userId, workspaceId)

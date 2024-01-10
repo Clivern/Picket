@@ -23,7 +23,7 @@ const routes = [
     path: '/dashboard',
     name: 'Dashboard',
     component: () => import('@/views/Dashboard.vue'),
-    meta: { requiresAuth: true, requiresWorkspace: true, title: 'Dashboard', description: 'Platform dashboard' }
+    meta: { requiresAuth: true, requiresWorkspace: true, title: 'Monitor', description: 'Platform dashboard' }
   },
   {
     path: '/select-workspace',

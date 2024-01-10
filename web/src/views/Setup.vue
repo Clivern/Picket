@@ -20,11 +20,47 @@
               v-model="form.platformEmail"
               type="email"
               required
+              autocomplete="off"
               class="input-field"
               :placeholder="$t('setup.platform_email_placeholder')"
               :disabled="loading"
             />
             <p class="text-xs text-theme-textLight mt-1.5">{{ $t('setup.platform_email_hint') }}</p>
+          </div>
+
+          <div>
+            <label for="admin-email" class="block text-sm font-medium text-theme-text mb-2">
+              {{ $t('setup.admin_email') }}
+            </label>
+            <input
+              id="admin-email"
+              v-model="form.adminEmail"
+              type="email"
+              required
+              autocomplete="username"
+              class="input-field"
+              :placeholder="$t('setup.admin_email_placeholder')"
+              :disabled="loading"
+            />
+            <p class="text-xs text-theme-textLight mt-1.5">{{ $t('setup.admin_email_hint') }}</p>
+          </div>
+
+          <div>
+            <label for="admin-password" class="block text-sm font-medium text-theme-text mb-2">
+              {{ $t('setup.admin_password') }}
+            </label>
+            <input
+              id="admin-password"
+              v-model="form.adminPassword"
+              type="password"
+              required
+              minlength="8"
+              maxlength="60"
+              autocomplete="new-password"
+              class="input-field"
+              :disabled="loading"
+            />
+            <p class="text-xs text-theme-textLight mt-1.5">{{ $t('setup.admin_password_hint') }}</p>
           </div>
 
           <div v-if="error" class="rounded-md border border-red-200 bg-red-50 p-3">
@@ -80,6 +116,8 @@ const { t } = useI18n()
 const router = useRouter()
 const form = reactive({
   platformEmail: '',
+  adminEmail: '',
+  adminPassword: '',
 })
 
 const loading = ref(false)
@@ -103,6 +141,8 @@ const handleSetup = async () => {
   try {
     await setup_api.install({
       platformEmail: form.platformEmail,
+      adminEmail: form.adminEmail,
+      adminPassword: form.adminPassword,
     })
 
     showFlash(t('common.saved'))

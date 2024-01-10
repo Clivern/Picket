@@ -15,7 +15,7 @@
     </p>
 </p>
 
-**Picket** is a self-hosted camera monitoring system written in Go for Raspberry Pi. It records your IP cameras over RTSP, detects people and vehicles, and lets you review live feeds and events from one web interface.
+**Picket** is a self-hosted camera monitoring and surveillance system for Raspberry Pi. It records your IP cameras over RTSP, detects people and vehicles, and lets you review live feeds and events from one web interface.
 
 Everything runs on your own hardware as a single Go binary, with no cloud account and no footage leaving your network. Each camera runs in its own pipeline, so one dropped connection doesn't affect the others.
 

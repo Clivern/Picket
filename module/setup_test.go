@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/clivern/picket/db"
+	"github.com/clivern/picket/pkg/util"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -16,7 +17,9 @@ import (
 
 func TestUnitSetup(t *testing.T) {
 	req := &SetupRequest{
-		PlatformEmail: "ops@example.com",
+		PlatformEmail: "platform@example.com",
+		AdminEmail:    "ops@example.com",
+		AdminPassword: "correct-horse-1",
 	}
 
 	t.Run("is installed is false before setup and true after", func(t *testing.T) {
@@ -52,10 +55,10 @@ func TestUnitSetup(t *testing.T) {
 		admin := users.created[0]
 		assert.Equal(t, db.UserRoleAdmin, admin.Role)
 		assert.Equal(t, "ops@example.com", admin.Email)
-		assert.Empty(t, admin.Password)
+		assert.True(t, util.ComparePassword(admin.Password, "correct-horse-1"))
 
 		assert.Equal(t, "1", configs.values["is_installed"])
-		assert.Equal(t, "ops@example.com", configs.values["platform_email"])
+		assert.Equal(t, "platform@example.com", configs.values["platform_email"])
 		assert.Equal(t, "0", configs.values["maintenance_mode"])
 	})
 
