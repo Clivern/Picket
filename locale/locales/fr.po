@@ -1,0 +1,214 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "account_not_active"
+msgstr "Le compte n'est pas actif."
+
+msgid "api_key_not_found"
+msgstr "Clé API introuvable."
+
+msgid "cannot_delete_own_account"
+msgstr "Vous ne pouvez pas supprimer votre propre compte."
+
+msgid "failed_complete_setup"
+msgstr "Impossible de finaliser la configuration."
+
+msgid "failed_create_api_key"
+msgstr "Impossible de créer la clé API."
+
+msgid "failed_create_user"
+msgstr "Impossible de créer l'utilisateur."
+
+msgid "failed_delete_api_key"
+msgstr "Impossible de supprimer la clé API."
+
+msgid "failed_delete_user"
+msgstr "Impossible de supprimer l'utilisateur."
+
+msgid "failed_get_api_key"
+msgstr "Impossible de récupérer la clé API."
+
+msgid "failed_get_me"
+msgstr "Impossible de récupérer le principal authentifié."
+
+msgid "failed_get_profile"
+msgstr "Impossible de récupérer le profil."
+
+msgid "failed_get_settings"
+msgstr "Impossible de récupérer les paramètres."
+
+msgid "failed_get_user"
+msgstr "Impossible de récupérer l'utilisateur."
+
+msgid "failed_list_api_keys"
+msgstr "Impossible de lister les clés API."
+
+msgid "failed_list_users"
+msgstr "Impossible de lister les utilisateurs."
+
+msgid "failed_login"
+msgstr "Échec de la connexion."
+
+msgid "failed_update_profile"
+msgstr "Impossible de mettre à jour le profil."
+
+msgid "failed_update_settings"
+msgstr "Impossible de mettre à jour les paramètres."
+
+msgid "failed_update_user"
+msgstr "Impossible de mettre à jour l'utilisateur."
+
+msgid "insufficient_permissions"
+msgstr "Permissions insuffisantes."
+
+msgid "invalid_api_key"
+msgstr "Clé API invalide."
+
+msgid "invalid_api_key_id"
+msgstr "ID de clé API invalide."
+
+msgid "invalid_credentials"
+msgstr "E-mail ou mot de passe invalide."
+
+msgid "invalid_expires_at_format"
+msgstr "Format expiresAt invalide."
+
+msgid "invalid_or_expired_session"
+msgstr "Session invalide ou expirée."
+
+msgid "invalid_request"
+msgstr "Requête invalide."
+
+msgid "login_successful"
+msgstr "Connexion réussie."
+
+msgid "logout_successful"
+msgstr "Déconnexion réussie."
+
+msgid "maintenance_mode_enabled"
+msgstr "Le mode maintenance est activé."
+
+msgid "me_requires_key_header"
+msgstr "L'en-tête X-API-Key ou X-Access-Key est requis."
+
+msgid "not_authenticated"
+msgstr "Non authentifié."
+
+msgid "platform_already_installed"
+msgstr "La plateforme est déjà installée."
+
+msgid "profile_updated_successfully"
+msgstr "Profil mis à jour avec succès."
+
+msgid "route_not_found"
+msgstr "Route introuvable."
+
+msgid "settings_updated_successfully"
+msgstr "Paramètres mis à jour avec succès."
+
+msgid "setup_completed_successfully"
+msgstr "Configuration terminée avec succès."
+
+msgid "too_many_requests"
+msgstr "Trop de requêtes. Veuillez réessayer plus tard."
+
+msgid "user_created_successfully"
+msgstr "Utilisateur créé avec succès."
+
+msgid "user_email_already_exists"
+msgstr "Un utilisateur avec cet e-mail existe déjà."
+
+msgid "user_not_found"
+msgstr "Utilisateur introuvable."
+
+msgid "user_updated_successfully"
+msgstr "Utilisateur mis à jour avec succès."
+
+msgid "failed_create_workspace"
+msgstr "Échec de la création de l'espace de travail."
+
+msgid "failed_list_workspaces"
+msgstr "Échec de la liste des espaces de travail."
+
+msgid "failed_get_workspace"
+msgstr "Échec de la récupération de l'espace de travail."
+
+msgid "failed_update_workspace"
+msgstr "Échec de la mise à jour de l'espace de travail."
+
+msgid "failed_delete_workspace"
+msgstr "Échec de la suppression de l'espace de travail."
+
+msgid "workspace_not_found"
+msgstr "Espace de travail introuvable."
+
+msgid "workspace_forbidden"
+msgstr "Vous n'avez pas le droit de modifier cet espace de travail."
+
+msgid "workspace_deleted_successfully"
+msgstr "Espace de travail supprimé avec succès."
+
+msgid "failed_create_access_key"
+msgstr "Échec de la création de la clé d'accès."
+
+msgid "failed_list_access_keys"
+msgstr "Échec de la récupération des clés d'accès."
+
+msgid "failed_get_access_key"
+msgstr "Échec de la récupération de la clé d'accès."
+
+msgid "failed_delete_access_key"
+msgstr "Échec de la révocation de la clé d'accès."
+
+msgid "access_key_not_found"
+msgstr "Clé d'accès introuvable."
+
+msgid "invalid_access_key"
+msgstr "Clé d'accès invalide."
+
+msgid "failed_list_workspace_members"
+msgstr "Échec de la récupération des membres de l'espace de travail."
+
+msgid "failed_update_workspace_member"
+msgstr "Échec de la mise à jour du membre de l'espace de travail."
+
+msgid "failed_remove_workspace_member"
+msgstr "Échec de la suppression du membre de l'espace de travail."
+
+msgid "workspace_member_not_found"
+msgstr "Membre de l'espace de travail introuvable."
+
+msgid "workspace_owner_protected"
+msgstr "Le propriétaire de l'espace de travail ne peut pas être modifié ni retiré."
+
+msgid "failed_create_invite"
+msgstr "Échec de l'envoi de l'invitation."
+
+msgid "failed_list_invites"
+msgstr "Échec de la récupération des invitations."
+
+msgid "failed_get_invite"
+msgstr "Échec de la récupération de l'invitation."
+
+msgid "failed_delete_invite"
+msgstr "Échec de l'annulation de l'invitation."
+
+msgid "invite_not_found"
+msgstr "Invitation introuvable."
+
+msgid "pending_invite_already_exists"
+msgstr "Une invitation en attente existe déjà pour cette adresse e-mail."
+
+msgid "user_already_workspace_member"
+msgstr "Cet utilisateur est déjà membre de l'espace de travail."
+
+msgid "failed_check_access"
+msgstr "Impossible de vérifier l'accès."
+
+msgid "failed_load_workspace"
+msgstr "Impossible de charger l'espace de travail."
+
+msgid "invalid_route_configuration"
+msgstr "Configuration de route invalide."
