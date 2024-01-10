@@ -1,8 +1,42 @@
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
-/* Default theme (warm off-white, near-black ink) */
+/* Default theme (wine) */
 :root {
+  --surface: #FFFFFF;
+  --theme-bg: #FAF7F6;
+  --theme-text: #4E1C2A;
+  --theme-textLight: #86656C;
+  --theme-border: #EFE6E6;
+  --theme-hover: #F4EDEC;
+  --primary-50: #FCF9F8;
+  --primary-100: #F6EEEE;
+  --primary-200: #EDDDDF;
+  --primary-300: #DCBEC3;
+  --primary-400: #C2939C;
+  --primary-500: #A06872;
+  --primary-600: #834552;
+  --primary-700: #6B2E3F;
+  --primary-800: #5A2333;
+  --primary-900: #4E1C2A;
+  --btn-primary-bg: #5E1F30;
+  --btn-primary-hover: #4E1A28;
+  --input-border: #EFE6E6;
+  --input-focus-border: #6B2E3F;
+  --input-placeholder: #B8A3A8;
+  --input-disabled-bg: #FAF7F6;
+  --card-border: #EFE6E6;
+  --btn-secondary-border: #EFE6E6;
+  --btn-secondary-text: #4E1C2A;
+  --btn-secondary-hover: #FAF7F6;
+  --sidebar-bg: #F4EDEC;
+  --sidebar-hover: #EADFDE;
+  --sidebar-text: #7A5961;
+  --topbar-bg: #FAF7F6;
+}
+
+/* Classic theme (warm off-white, near-black ink) */
+.theme-classic {
   --surface: #FFFFFF;
   --theme-bg: #F9F9F7;
   --theme-text: #0B0B0B;
@@ -120,6 +154,8 @@
   --btn-secondary-text: #111827;
   --btn-secondary-hover: #F3F4F6;
 }
+
+/* Wine theme (warm blush neutrals, burgundy ink) */
 
 /* Dark theme */
 .theme-dark {

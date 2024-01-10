@@ -23,8 +23,9 @@ func (a *API) ListCamerasAction(w http.ResponseWriter, r *http.Request) {
 	workspaceId := db.Id(chi.URLParam(r, "workspaceId"))
 
 	user, _ := a.GetUser(r)
+	limit, offset := a.ParsePagination(r)
+	result, err := a.Camera.ListCameras(user.Id, workspaceId, limit, offset)
 
-	cameras, err := a.Camera.ListCameras(user.Id, workspaceId)
 	if err != nil {
 		if a.WriteError(w, err, []ErrorMapping{
 			{module.ErrWorkspaceNotFound, http.StatusNotFound, locale.TR(r, "workspace_not_found")},
@@ -43,9 +44,28 @@ func (a *API) ListCamerasAction(w http.ResponseWriter, r *http.Request) {
 	}
 
 	a.WriteJSON(w, http.StatusOK, map[string]any{
-		"cameras": lo.Map(cameras, func(camera *db.Camera, _ int) map[string]any {
-			return cameraResponse(a, camera)
+		"cameras": lo.Map(result.Cameras, func(camera *db.Camera, _ int) map[string]any {
+			status := "offline"
+			if a.Camera.IsLive(camera.Id) {
+				status = "live"
+			}
+
+			return map[string]any{
+				"id":          camera.Id,
+				"workspaceId": camera.WorkspaceId,
+				"name":        camera.Name,
+				"description": camera.Description,
+				"status":      status,
+				"recording":   camera.Recording,
+				"createdAt":   camera.CreatedAt.UTC().Format(time.RFC3339),
+				"updatedAt":   camera.UpdatedAt.UTC().Format(time.RFC3339),
+			}
 		}),
+		"_meta": map[string]any{
+			"limit":  limit,
+			"offset": offset,
+			"total":  result.Total,
+		},
 	})
 }
 
@@ -81,7 +101,21 @@ func (a *API) CreateCameraAction(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	a.WriteJSON(w, http.StatusCreated, cameraResponse(a, camera))
+	status := "offline"
+	if a.Camera.IsLive(camera.Id) {
+		status = "live"
+	}
+
+	a.WriteJSON(w, http.StatusCreated, map[string]any{
+		"id":          camera.Id,
+		"workspaceId": camera.WorkspaceId,
+		"name":        camera.Name,
+		"description": camera.Description,
+		"status":      status,
+		"recording":   camera.Recording,
+		"createdAt":   camera.CreatedAt.UTC().Format(time.RFC3339),
+		"updatedAt":   camera.UpdatedAt.UTC().Format(time.RFC3339),
+	})
 }
 
 // GetCameraAction returns one camera of a workspace the authenticated user belongs to.
@@ -110,7 +144,38 @@ func (a *API) GetCameraAction(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	a.WriteJSON(w, http.StatusOK, cameraResponse(a, camera))
+	status := "offline"
+	if a.Camera.IsLive(camera.Id) {
+		status = "live"
+	}
+
+	rtspURL, err := a.Camera.RTSPURLForEditor(user.Id, workspaceId, camera)
+	if err != nil {
+		log.Error().
+			Err(err).
+			Str("cameraId", cameraId.String()).
+			Msg("Failed to get camera RTSP URL")
+		a.WriteJSON(w, http.StatusInternalServerError, map[string]any{
+			"errorMessage": locale.TR(r, "failed_get_camera"),
+		})
+		return
+	}
+
+	body := map[string]any{
+		"id":          camera.Id,
+		"workspaceId": camera.WorkspaceId,
+		"name":        camera.Name,
+		"description": camera.Description,
+		"status":      status,
+		"recording":   camera.Recording,
+		"createdAt":   camera.CreatedAt.UTC().Format(time.RFC3339),
+		"updatedAt":   camera.UpdatedAt.UTC().Format(time.RFC3339),
+	}
+	if rtspURL != "" {
+		body["rtspUrl"] = rtspURL
+	}
+
+	a.WriteJSON(w, http.StatusOK, body)
 }
 
 // UpdateCameraAction changes a camera's name and RTSP URL and restarts its recording.
@@ -147,7 +212,21 @@ func (a *API) UpdateCameraAction(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	a.WriteJSON(w, http.StatusOK, cameraResponse(a, camera))
+	status := "offline"
+	if a.Camera.IsLive(camera.Id) {
+		status = "live"
+	}
+
+	a.WriteJSON(w, http.StatusOK, map[string]any{
+		"id":          camera.Id,
+		"workspaceId": camera.WorkspaceId,
+		"name":        camera.Name,
+		"description": camera.Description,
+		"status":      status,
+		"recording":   camera.Recording,
+		"createdAt":   camera.CreatedAt.UTC().Format(time.RFC3339),
+		"updatedAt":   camera.UpdatedAt.UTC().Format(time.RFC3339),
+	})
 }
 
 // DeleteCameraAction stops recording a camera and removes it from the workspace.
@@ -211,23 +290,4 @@ func (a *API) ServeCameraLiveAction(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Cache-Control", "no-cache")
 	http.ServeFile(w, r, filepath.Join(a.Camera.LiveDir(cameraId), filepath.Base(file)))
-}
-
-// cameraResponse is the JSON shape of a camera.
-func cameraResponse(a *API, camera *db.Camera) map[string]any {
-	status := "offline"
-	if a.Camera.IsLive(camera.Id) {
-		status = "live"
-	}
-
-	return map[string]any{
-		"id":          camera.Id,
-		"workspaceId": camera.WorkspaceId,
-		"name":        camera.Name,
-		"description": camera.Description,
-		"status":      status,
-		"recording":   camera.Recording,
-		"createdAt":   camera.CreatedAt.UTC().Format(time.RFC3339),
-		"updatedAt":   camera.UpdatedAt.UTC().Format(time.RFC3339),
-	}
 }

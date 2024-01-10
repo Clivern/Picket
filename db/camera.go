@@ -26,7 +26,8 @@ type CameraRepository interface {
 	Create(camera *Camera) error
 	Update(camera *Camera) error
 	GetById(id Id) (*Camera, error)
-	ListByWorkspace(workspaceId Id) ([]*Camera, error)
+	ListByWorkspace(workspaceId Id, limit, offset int) ([]*Camera, error)
+	CountByWorkspace(workspaceId Id) (int64, error)
 	ListAll() ([]*Camera, error)
 	Delete(id Id) error
 }
@@ -107,17 +108,31 @@ func (r *CameraRepositoryPostgres) GetById(id Id) (*Camera, error) {
 	)
 }
 
-// ListByWorkspace returns the cameras of one workspace, oldest first
-func (r *CameraRepositoryPostgres) ListByWorkspace(workspaceId Id) ([]*Camera, error) {
+// ListByWorkspace returns a page of cameras of one workspace, oldest first
+func (r *CameraRepositoryPostgres) ListByWorkspace(workspaceId Id, limit, offset int) ([]*Camera, error) {
 	return QueryMany(
 		r.db,
 		`SELECT id, workspace_id, name, description, rtsp_url, recording, created_at, updated_at
 		FROM cameras
 		WHERE workspace_id = $1
-		ORDER BY created_at ASC`,
+		ORDER BY created_at ASC
+		LIMIT $2 OFFSET $3`,
 		scanCamera,
 		workspaceId.String(),
+		limit,
+		offset,
 	)
+}
+
+// CountByWorkspace returns how many cameras a workspace has
+func (r *CameraRepositoryPostgres) CountByWorkspace(workspaceId Id) (int64, error) {
+	var total int64
+	err := r.db.QueryRow(
+		`SELECT COUNT(*) FROM cameras WHERE workspace_id = $1`,
+		workspaceId.String(),
+	).Scan(&total)
+
+	return total, err
 }
 
 // ListAll returns every camera across workspaces, used to resume recording at startup

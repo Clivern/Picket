@@ -82,13 +82,8 @@ export const workspace_members_api = {
   list: (workspaceId, params) => api.get(`/workspaces/${workspaceId}/members`, { params }),
   updateRole: (workspaceId, userId, data) => api.put(`/workspaces/${workspaceId}/members/${userId}`, data),
   remove: (workspaceId, userId) => api.delete(`/workspaces/${workspaceId}/members/${userId}`),
-}
-
-// API endpoints for workspace invites (owners and admins only)
-export const workspace_invite_api = {
-  list: (workspaceId, params) => api.get(`/workspaces/${workspaceId}/invites`, { params }),
-  create: (workspaceId, data) => api.post(`/workspaces/${workspaceId}/invites`, data),
-  delete: (workspaceId, id) => api.delete(`/workspaces/${workspaceId}/invites/${id}`),
+  candidates: (workspaceId) => api.get(`/workspaces/${workspaceId}/members/candidates`),
+  add: (workspaceId, data) => api.post(`/workspaces/${workspaceId}/members`, data),
 }
 
 // API endpoints for settings

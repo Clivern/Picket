@@ -135,24 +135,6 @@ msgstr "Workspace member not found."
 msgid "workspace_owner_protected"
 msgstr "The workspace owner cannot be changed or removed."
 
-msgid "failed_create_invite"
-msgstr "Failed to create invite."
-
-msgid "failed_list_invites"
-msgstr "Failed to list invites."
-
-msgid "failed_get_invite"
-msgstr "Failed to get invite."
-
-msgid "failed_delete_invite"
-msgstr "Failed to delete invite."
-
-msgid "invite_not_found"
-msgstr "Invite not found."
-
-msgid "pending_invite_already_exists"
-msgstr "A pending invite already exists for this email."
-
 msgid "user_already_workspace_member"
 msgstr "This user is already a member of the workspace."
 
@@ -186,3 +168,11 @@ msgstr "Camera deleted successfully."
 msgid "failed_update_camera"
 msgstr "Failed to update camera."
 
+msgid "failed_list_member_candidates"
+msgstr "Failed to list users who can be added."
+
+msgid "failed_add_workspace_member"
+msgstr "Failed to add the member to the workspace."
+
+msgid "workspace_member_exists"
+msgstr "This user is already a member of the workspace."

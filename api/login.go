@@ -50,14 +50,6 @@ func (a *API) LoginAction(w http.ResponseWriter, r *http.Request) {
 
 	util.SetCookie(w, "_picket_session", result.Session.Token, result.CookieOptions)
 
-	err = a.Invite.AttachPending(result.User)
-	if err != nil {
-		log.Error().
-			Err(err).
-			Str("userId", result.User.Id.String()).
-			Msg("Failed to attach pending workspace invites")
-	}
-
 	a.WriteJSON(w, http.StatusOK, map[string]any{
 		"successMessage": locale.TR(r, "login_successful"),
 	})

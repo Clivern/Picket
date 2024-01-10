@@ -106,6 +106,51 @@ Every table has a UUID `id` primary key. Tables suffixed `_meta` are key/value e
 
 - Unique: `(async_task_id, key)`
 
+## Cameras
+
+### `camera_meta`
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | UUID | no |  | primary key |
+| `camera_id` | UUID | no |  | → `cameras.id` (cascade) |
+| `key` | VARCHAR(60) | no |  |  |
+| `value` | JSONB | yes |  |  |
+| `created_at` | TIMESTAMP | yes | `now() UTC` |  |
+| `updated_at` | TIMESTAMP | yes | `now() UTC` |  |
+
+- Unique: `(camera_id, key)`
+- Index: `idx_camera_meta_camera_id_key` on `(camera_id, key)`
+
+### `camera_recordings`
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | UUID | no |  | primary key |
+| `camera_id` | UUID | no |  | → `cameras.id` (cascade) |
+| `file_path` | TEXT | no |  | path of the recorded segment on disk |
+| `size_bytes` | BIGINT | no | `0` |  |
+| `started_at` | TIMESTAMP | no |  |  |
+| `ended_at` | TIMESTAMP | yes |  | null while still recording |
+| `created_at` | TIMESTAMP | yes | `now() UTC` |  |
+| `updated_at` | TIMESTAMP | yes | `now() UTC` |  |
+
+- Index: `idx_camera_recordings_camera_id_started_at` on `(camera_id, started_at DESC)`
+
+### `camera_events`
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | UUID | no |  | primary key |
+| `camera_id` | UUID | no |  | → `cameras.id` (cascade) |
+| `type` | VARCHAR(60) | no |  | e.g. motion, offline, online |
+| `data` | JSONB | yes |  |  |
+| `occurred_at` | TIMESTAMP | no |  |  |
+| `created_at` | TIMESTAMP | yes | `now() UTC` |  |
+
+- Index: `idx_camera_events_camera_id_occurred_at` on `(camera_id, occurred_at DESC)`
+- Index: `idx_camera_events_type` on `(type)`
+
 ## Relationships
 
 ```mermaid
@@ -113,4 +158,7 @@ erDiagram
     users ||--o{ users_meta : has
     users ||--o{ user_sessions : has
     async_tasks ||--o{ async_tasks_meta : has
+    cameras ||--o{ camera_meta : has
+    cameras ||--o{ camera_recordings : has
+    cameras ||--o{ camera_events : has
 ```

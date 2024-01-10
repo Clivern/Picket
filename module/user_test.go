@@ -89,7 +89,7 @@ func TestUnitUser(t *testing.T) {
 		user, err := module.UpdateUser("u-1", &UpdateUserRequest{
 			Name:     "Renamed",
 			Email:    "admin@example.com",
-			Role:     db.UserRoleReadOnly,
+			Role:     db.UserRoleRegular,
 			IsActive: false,
 		})
 		require.NoError(t, err)

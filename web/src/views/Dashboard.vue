@@ -6,14 +6,8 @@
       <div class="flex flex-wrap items-end gap-4">
         <div class="min-w-[200px] flex-1">
           <h1 class="text-2xl font-semibold tracking-tight text-theme-text sm:text-3xl">{{ $t('dashboard.title') }}</h1>
-          <p class="mt-1 text-sm text-theme-textLight">
-            {{ $t('monitor.summary', { online: onlineCount, total: cameras.length }) }}
-          </p>
+          <p class="mt-2 text-sm text-theme-textLight">{{ $t('monitor.subtitle') }}</p>
         </div>
-
-        <button v-if="canManage" type="button" class="btn-primary" @click="openAdd">
-          {{ $t('monitor.add_camera') }}
-        </button>
 
         <div class="flex flex-wrap gap-2">
           <button
@@ -44,16 +38,26 @@
         {{ $t('monitor.loading') }}
       </div>
 
-      <section
+      <div
         v-else-if="cameras.length === 0"
-        class="flex flex-col items-center rounded-xl border border-theme-border bg-white px-6 py-16 text-center shadow-sm"
+        class="flex flex-col items-start"
       >
-        <h2 class="text-base font-semibold text-theme-text">{{ $t('monitor.empty_title') }}</h2>
-        <p class="mt-1 max-w-sm text-sm text-theme-textLight">{{ $t('monitor.empty_desc') }}</p>
-        <button v-if="canManage" type="button" class="btn-primary mt-6" @click="openAdd">
-          {{ $t('monitor.add_camera') }}
-        </button>
-      </section>
+        <div v-if="canManage" class="w-full max-w-md">
+          <div class="flex h-full flex-col overflow-hidden rounded-xl border-2 border-dashed border-theme-border transition-colors hover:border-theme-text">
+          <button type="button" class="flex flex-1 w-full flex-col text-left" @click="openAdd">
+            <div class="flex aspect-square w-full flex-col items-center justify-center gap-3 text-base font-medium text-theme-textLight transition-colors hover:text-theme-text">
+              <svg class="h-12 w-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+              </svg>
+              {{ $t('monitor.add_camera') }}
+            </div>
+            <div class="flex flex-1 items-center p-3.5">
+              <span class="block h-6 w-full" />
+            </div>
+          </button>
+        </div>
+        </div>
+      </div>
 
       <div v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         <article
@@ -91,7 +95,10 @@
               </span>
             </div>
             <div class="flex items-center justify-between gap-3 p-3.5">
-              <span class="truncate font-medium text-theme-text">{{ cam.name }}</span>
+              <div class="min-w-0">
+                <span class="block truncate text-base font-semibold tracking-tight text-theme-text">{{ cam.name }}</span>
+                <span class="mt-0.5 block text-xs text-theme-textLight">{{ cardDate(cam.createdAt) }}</span>
+              </div>
               <button
                 v-if="cam.status === 'live' && isRunning(cam)"
                 type="button"
@@ -105,6 +112,22 @@
             </div>
           </button>
         </article>
+
+        <div v-if="canManage">
+          <div class="flex h-full flex-col overflow-hidden rounded-xl border-2 border-dashed border-theme-border transition-colors hover:border-theme-text">
+          <button type="button" class="flex flex-1 w-full flex-col text-left" @click="openAdd">
+            <div class="flex aspect-square w-full flex-col items-center justify-center gap-3 text-base font-medium text-theme-textLight transition-colors hover:text-theme-text">
+              <svg class="h-12 w-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+              </svg>
+              {{ $t('monitor.add_camera') }}
+            </div>
+            <div class="flex flex-1 items-center p-3.5">
+              <span class="block h-6 w-full" />
+            </div>
+          </button>
+        </div>
+        </div>
       </div>
     </main>
 
@@ -139,7 +162,7 @@
           {{ $t('monitor.recording') }}
         </span>
         <span class="text-theme-textLight">
-          {{ $t('monitor.added', { date: selectedCamera ? new Date(selectedCamera.createdAt).toLocaleDateString() : '' }) }}
+          {{ selectedCamera ? cardDate(selectedCamera.createdAt) : "" }}
         </span>
       </div>
 
@@ -405,6 +428,7 @@ import BaseModal from '@/comp/BaseModal.vue'
 import ConfirmModal from '@/comp/ConfirmModal.vue'
 import CameraPreview from '@/comp/CameraPreview.vue'
 import { camera_api } from '@/api'
+import { isCategoryAllowed } from '@/lib/cookies'
 import { loadWorkspaceFromStorage } from '@/utils/storage'
 import { showFlash } from '@/lib/flash'
 import { errorText } from '@/lib/error'
@@ -420,7 +444,7 @@ const loading = ref(true)
 const loadError = ref(null)
 const activeFilter = ref('all')
 
-// Cameras whose live preview the user started. Empty on every page load, so previews stay stopped until Run.
+// Cameras whose live preview is playing. Live cameras start playing when the page loads; Stop pauses them.
 const running = reactive(new Set())
 
 const selectedCamera = ref(null)
@@ -458,12 +482,46 @@ function isRunning(camera) {
   return running.has(camera.id)
 }
 
+// Short date and time for a camera card, e.g. "Dec 29, 2026 · 10:01 PM".
+function cardDate(iso) {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+  return `${date} · ${time}`
+}
+
+// Cameras the user stopped, remembered per workspace in a preferences cookie.
+function stoppedCookieName() {
+  return `picket_stopped_${workspaceId}`
+}
+
+function readStoppedIds() {
+  if (!isCategoryAllowed('preferences')) return new Set()
+  const match = document.cookie.split('; ').find((c) => c.startsWith(`${stoppedCookieName()}=`))
+  if (!match) return new Set()
+  try {
+    return new Set(JSON.parse(decodeURIComponent(match.slice(stoppedCookieName().length + 1))))
+  } catch (_) {
+    return new Set()
+  }
+}
+
+function writeStoppedIds() {
+  if (!isCategoryAllowed('preferences')) return
+  const stopped = cameras.value
+    .filter((c) => c.status === 'live' && !running.has(c.id))
+    .map((c) => c.id)
+  document.cookie = `${stoppedCookieName()}=${encodeURIComponent(JSON.stringify(stopped))}; path=/; max-age=31536000; SameSite=Lax`
+}
+
 function toggleRun(camera) {
   if (running.has(camera.id)) {
     running.delete(camera.id)
-    return
+  } else {
+    running.add(camera.id)
   }
-  running.add(camera.id)
+  writeStoppedIds()
 }
 
 async function loadCameras() {
@@ -473,6 +531,9 @@ async function loadCameras() {
   try {
     const res = await camera_api.list(workspaceId)
     cameras.value = res.data.cameras
+    running.clear()
+    const stopped = readStoppedIds()
+    cameras.value.filter((c) => c.status === 'live' && !stopped.has(c.id)).forEach((c) => running.add(c.id))
   } catch (err) {
     loadError.value = errorText(err, t('monitor.failed_load'))
   } finally {
@@ -522,13 +583,20 @@ async function submitAdd() {
   }
 }
 
-function openEdit() {
+async function openEdit() {
   editError.value = null
   editForm.name = selectedCamera.value.name
   editForm.description = selectedCamera.value.description
   editForm.rtspUrl = ''
   editForm.recording = selectedCamera.value.recording
   showEdit.value = true
+
+  try {
+    const res = await camera_api.get(workspaceId, selectedCamera.value.id)
+    editForm.rtspUrl = res.data.rtspUrl ?? ''
+  } catch (err) {
+    editError.value = errorText(err, t('monitor.failed_update'))
+  }
 }
 
 function closeEdit() {

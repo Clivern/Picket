@@ -29,14 +29,6 @@ func NewMailer() *Mailer {
 	}
 }
 
-// SendInviteEmail sends the workspace invite email with the sign-in link.
-func (m *Mailer) SendInviteEmail(to, inviteLink, platformName string) error {
-	return m.sendTemplate(to, fmt.Sprintf("You're invited to %s", platformName), mails.Invite, map[string]string{
-		"PlatformName": platformName,
-		"InviteLink":   inviteLink,
-	})
-}
-
 // SendWelcomeEmail sends the welcome email once an admin creates an active account.
 func (m *Mailer) SendWelcomeEmail(to, name, loginLink, platformName string) error {
 	return m.sendTemplate(to, fmt.Sprintf("Welcome to %s", platformName), mails.Welcome, map[string]string{

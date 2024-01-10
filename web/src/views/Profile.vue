@@ -59,6 +59,7 @@
                     :disabled="loading"
                   >
                     <option value="default">{{ $t('nav.theme_default') }}</option>
+                    <option value="classic">{{ $t('nav.theme_classic') }}</option>
                     <option value="blue">{{ $t('nav.theme_blue') }}</option>
                     <option value="slate">{{ $t('nav.theme_slate') }}</option>
                     <option value="emerald">{{ $t('nav.theme_emerald') }}</option>

@@ -30,7 +30,7 @@ type CreateUserRequest struct {
 	Name     string `json:"name" validate:"required,min=2,max=60" label:"Name"`
 	Email    string `json:"email" validate:"required,email,min=4,max=60" label:"Email"`
 	Password string `json:"password" validate:"required,strong_password,min=8,max=60" label:"Password"`
-	Role     string `json:"role" validate:"required,oneof=admin regular readonly" label:"Role"`
+	Role     string `json:"role" validate:"required,oneof=admin regular" label:"Role"`
 	IsActive bool   `json:"isActive" label:"Is Active"`
 }
 
@@ -39,7 +39,7 @@ type UpdateUserRequest struct {
 	Name     string `json:"name" validate:"required,min=2,max=60" label:"Name"`
 	Email    string `json:"email" validate:"required,email,min=4,max=60" label:"Email"`
 	Password string `json:"password" validate:"omitempty,strong_password,min=8,max=60" label:"Password"`
-	Role     string `json:"role" validate:"required,oneof=admin regular readonly" label:"Role"`
+	Role     string `json:"role" validate:"required,oneof=admin regular" label:"Role"`
 	IsActive bool   `json:"isActive" label:"Is Active"`
 }
 

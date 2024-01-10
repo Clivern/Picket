@@ -7,7 +7,7 @@ package api
 import (
 	"github.com/clivern/picket/db"
 	"github.com/clivern/picket/module"
-	"github.com/clivern/picket/pkg/recorder"
+	"github.com/clivern/picket/pkg/cam"
 	"github.com/clivern/picket/pkg/resend"
 
 	"github.com/spf13/viper"
@@ -25,10 +25,9 @@ type API struct {
 	Me        *module.Me
 	User      *module.User
 	Workspace *module.Workspace
+
 	// WorkspaceMembers manages who belongs to a workspace and their roles
 	WorkspaceMembers *module.WorkspaceMembers
-	// Invite manages workspace invites sent to email addresses
-	Invite *module.Invite
 	// Camera manages IP cameras in a workspace and their recordings
 	Camera *module.Camera
 }
@@ -42,7 +41,6 @@ func New() *API {
 	configs := db.NewConfigRepository(conn)
 	workspaces := db.NewWorkspaceRepository(conn)
 	workspaceMembers := db.NewWorkspaceMemberRepository(conn)
-	invites := db.NewUserInviteRepository(conn)
 	cameras := db.NewCameraRepository(conn)
 
 	a := &API{
@@ -54,8 +52,7 @@ func New() *API {
 		User:             module.NewUser(users, sessions, resend.NewMailer()),
 		Workspace:        module.NewWorkspace(workspaces),
 		WorkspaceMembers: module.NewWorkspaceMembers(workspaceMembers, workspaces, users),
-		Invite:           module.NewInvite(invites, users, workspaces, workspaceMembers, resend.NewMailer()),
-		Camera:           module.NewCamera(cameras, workspaces, recorder.New(viper.GetString("app.recordings.path"))),
+		Camera:           module.NewCamera(cameras, workspaces, cam.New(viper.GetString("app.recordings.path"))),
 	}
 
 	Instance = a

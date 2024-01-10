@@ -11,79 +11,79 @@ const routes = [
     path: '/login',
     name: 'Login',
     component: () => import('@/views/Login.vue'),
-    meta: { requiresGuest: true, title: 'Login', description: 'Login to platform' }
+    meta: { requiresGuest: true, title: 'Picket - A Self-Hosted Camera Monitoring and Surveillance System', description: 'Login to platform' }
   },
   {
     path: '/setup',
     name: 'Setup',
     component: () => import('@/views/Setup.vue'),
-    meta: { requiresGuest: true, title: 'Setup', description: 'Setup platform' }
+    meta: { requiresGuest: true, title: 'Picket - A Self-Hosted Camera Monitoring and Surveillance System', description: 'Setup platform' }
   },
   {
     path: '/dashboard',
     name: 'Dashboard',
     component: () => import('@/views/Dashboard.vue'),
-    meta: { requiresAuth: true, requiresWorkspace: true, title: 'Monitor', description: 'Platform dashboard' }
+    meta: { requiresAuth: true, requiresWorkspace: true, title: 'Picket - A Self-Hosted Camera Monitoring and Surveillance System', description: 'Platform dashboard' }
   },
   {
     path: '/select-workspace',
     name: 'SwitchWorkspaces',
     component: () => import('@/views/SelectWorkspace.vue'),
-    meta: { requiresAuth: true, title: 'Switch Workspaces', description: 'Choose or create a workspace' }
+    meta: { requiresAuth: true, title: 'Picket - A Self-Hosted Camera Monitoring and Surveillance System', description: 'Choose or create a workspace' }
   },
   {
     path: '/workspaces',
     name: 'Workspaces',
     component: () => import('@/views/Workspaces.vue'),
-    meta: { requiresAuth: true, title: 'Workspaces', description: 'Manage your workspaces' }
+    meta: { requiresAuth: true, title: 'Picket - A Self-Hosted Camera Monitoring and Surveillance System', description: 'Manage your workspaces' }
   },
   {
     path: '/members',
     name: 'Members',
     component: () => import('@/views/Members.vue'),
-    meta: { requiresAuth: true, requiresWorkspace: true, requiresWorkspaceAdmin: true, title: 'Members', description: 'Workspace members' }
+    meta: { requiresAuth: true, requiresWorkspace: true, requiresWorkspaceAdmin: true, title: 'Picket - A Self-Hosted Camera Monitoring and Surveillance System', description: 'Workspace members' }
   },
   {
     path: '/settings',
     name: 'WorkspaceSettings',
     component: () => import('@/views/WorkspaceSettings.vue'),
-    meta: { requiresAuth: true, requiresWorkspace: true, requiresWorkspaceAdmin: true, title: 'Settings', description: 'Workspace settings' }
+    meta: { requiresAuth: true, requiresWorkspace: true, requiresWorkspaceAdmin: true, title: 'Picket - A Self-Hosted Camera Monitoring and Surveillance System', description: 'Workspace settings' }
   },
   {
     path: '/profile',
     name: 'Profile',
     component: () => import('@/views/Profile.vue'),
-    meta: { requiresAuth: true, title: 'Profile', description: 'Your account profile' }
+    meta: { requiresAuth: true, title: 'Picket - A Self-Hosted Camera Monitoring and Surveillance System', description: 'Your account profile' }
   },
   {
     path: '/users',
     name: 'Users',
     component: () => import('@/views/Users.vue'),
-    meta: { requiresAuth: true, requiresAdmin: true, title: 'Users', description: 'Platform users' }
+    meta: { requiresAuth: true, requiresAdmin: true, title: 'Picket - A Self-Hosted Camera Monitoring and Surveillance System', description: 'Platform users' }
   },
   {
     path: '/platform',
     name: 'PlatformSettings',
     component: () => import('@/views/PlatformSettings.vue'),
-    meta: { requiresAuth: true, requiresAdmin: true, title: 'Platform', description: 'Platform settings' }
+    meta: { requiresAuth: true, requiresAdmin: true, title: 'Picket - A Self-Hosted Camera Monitoring and Surveillance System', description: 'Platform settings' }
   },
   {
     path: '/404',
     name: 'NotFound',
     component: () => import('@/views/NotFound.vue'),
-    meta: { title: 'Page not found' }
+    meta: { title: 'Picket - A Self-Hosted Camera Monitoring and Surveillance System' }
   },
   {
     path: '/500',
     name: 'ServerError',
     component: () => import('@/views/ServerError.vue'),
-    meta: { title: 'Server error' }
+    meta: { title: 'Picket - A Self-Hosted Camera Monitoring and Surveillance System' }
   },
   {
     path: '/:pathMatch(.*)*',
     name: 'NotFoundCatchAll',
     component: () => import('@/views/NotFound.vue'),
-    meta: { title: 'Page not found' }
+    meta: { title: 'Picket - A Self-Hosted Camera Monitoring and Surveillance System' }
   }
 ]
 
@@ -129,7 +129,7 @@ router.beforeEach((to) => {
 })
 
 router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} - Picket` : "Picket - Email Inbox API for AI Agents"
+  document.title = to.meta.title ? (to.meta.title.startsWith("Picket") ? to.meta.title : `${to.meta.title} - Picket`) : "Picket - Email Inbox API for AI Agents"
 })
 
 export default router

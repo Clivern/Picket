@@ -32,7 +32,7 @@ func TestUnitProtectRoles(t *testing.T) {
 		return rec.Code
 	}
 
-	roles := []string{db.UserRoleAdmin, db.UserRoleRegular, db.UserRoleReadOnly}
+	roles := []string{db.UserRoleAdmin, db.UserRoleRegular}
 
 	t.Run("rejects request without principal", func(t *testing.T) {
 		assert.Equal(t, http.StatusUnauthorized, call(Config{Roles: roles}, nil))

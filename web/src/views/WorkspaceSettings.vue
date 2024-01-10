@@ -45,41 +45,6 @@
         </form>
       </section>
 
-      <section class="rounded-xl border border-theme-border bg-white shadow-sm overflow-hidden">
-        <div class="border-b border-theme-border px-6 py-4">
-          <h2 class="text-lg font-semibold text-theme-text">
-            {{ $t('workspace_settings_page.identifiers') }}
-          </h2>
-          <p class="mt-1 text-sm text-theme-textLight">
-            {{ $t('workspace_settings_page.identifiers_desc') }}
-          </p>
-        </div>
-
-        <div class="p-6">
-          <label class="form-label">{{ $t('workspace_settings_page.id') }}</label>
-          <div class="flex items-center gap-2">
-            <input
-              :value="workspace?.id ?? ''"
-              type="text"
-              readonly
-              class="input-field bg-theme-bg text-theme-textLight font-mono text-sm"
-            >
-            <button
-              type="button"
-              class="btn-secondary shrink-0"
-              @click="copyText(workspace?.id, 'id')"
-            >
-              {{
-                copiedField === 'id'
-                  ? $t('workspace_settings_page.copied')
-                  : $t('workspace_settings_page.copy')
-              }}
-            </button>
-          </div>
-          <p v-if="copyError" class="mt-2 text-sm text-red-600">{{ copyError }}</p>
-        </div>
-      </section>
-
     </main>
 
   </div>
@@ -101,9 +66,6 @@ const workspace = ref(null)
 const workspaceName = ref('')
 const saving = ref(false)
 const errorMessage = ref(null)
-
-const copiedField = ref(null)
-const copyError = ref(null)
 
 async function loadWorkspace() {
   const res = await workspace_api.get(workspaceId.value)
@@ -135,20 +97,6 @@ async function handleSave() {
     errorMessage.value = errorText(err, t('workspace_settings_page.failed_save_workspace'))
   } finally {
     saving.value = false
-  }
-}
-
-async function copyText(value, field) {
-  copyError.value = null
-
-  try {
-    await navigator.clipboard.writeText(value ?? '')
-    copiedField.value = field
-    setTimeout(() => {
-      if (copiedField.value === field) copiedField.value = null
-    }, 2000)
-  } catch (err) {
-    copyError.value = t('workspace_settings_page.copy_failed')
   }
 }
 

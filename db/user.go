@@ -13,9 +13,8 @@ import (
 
 // User role, language and theme constants
 const (
-	UserRoleAdmin    = "admin"
-	UserRoleRegular  = "regular"
-	UserRoleReadOnly = "readonly"
+	UserRoleAdmin   = "admin"
+	UserRoleRegular = "regular"
 
 	UserLanguageEN   = "en"
 	UserLanguageFR   = "fr"
@@ -23,6 +22,8 @@ const (
 	UserThemeBlue    = "blue"
 	UserThemeSlate   = "slate"
 	UserThemeEmerald = "emerald"
+	UserThemeWine    = "wine"
+	UserThemeClassic = "classic"
 	UserThemeDark    = "dark"
 )
 
@@ -51,6 +52,7 @@ type UserRepository interface {
 	Delete(id Id) error
 	List(limit, offset int) ([]*User, error)
 	Count() (int64, error)
+	ListNotInWorkspace(workspaceId Id, limit int) ([]*User, error)
 }
 
 // UserRepositoryPostgres implements UserRepository for PostgreSQL
@@ -240,6 +242,25 @@ func (r *UserRepositoryPostgres) List(limit, offset int) ([]*User, error) {
 		scanUser,
 		limit,
 		offset,
+	)
+}
+
+// ListNotInWorkspace returns up to limit active users who are not members of the workspace, by name
+func (r *UserRepositoryPostgres) ListNotInWorkspace(workspaceId Id, limit int) ([]*User, error) {
+	return QueryMany(
+		r.db,
+		`SELECT
+			id, name, email, pwd_hash,
+			role, is_active,
+			last_login_at, language, theme, created_at, updated_at
+		FROM users
+		WHERE is_active = TRUE
+			AND id NOT IN (SELECT user_id FROM workspace_users WHERE workspace_id = $1)
+		ORDER BY name ASC
+		LIMIT $2`,
+		scanUser,
+		workspaceId.String(),
+		limit,
 	)
 }
 

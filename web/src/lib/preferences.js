@@ -3,27 +3,35 @@ import { i18n } from '@/i18n'
 export const USER_LANGUAGE_EN = 'en'
 export const USER_LANGUAGE_FR = 'fr'
 export const USER_THEME_DEFAULT = 'default'
+export const USER_THEME_CLASSIC = 'classic'
 export const USER_THEME_BLUE = 'blue'
 export const USER_THEME_SLATE = 'slate'
 export const USER_THEME_EMERALD = 'emerald'
+export const USER_THEME_WINE = 'wine'
 export const USER_THEME_DARK = 'dark'
 
 const THEME_CLASS_MAP = {
   [USER_THEME_BLUE]: 'theme-blue',
   [USER_THEME_SLATE]: 'theme-slate',
   [USER_THEME_EMERALD]: 'theme-emerald',
+  [USER_THEME_CLASSIC]: 'theme-classic',
   [USER_THEME_DARK]: 'theme-dark',
 }
 
 const VALID_THEMES = new Set([
   USER_THEME_DEFAULT,
+  USER_THEME_CLASSIC,
+  USER_THEME_WINE,
   USER_THEME_BLUE,
   USER_THEME_SLATE,
   USER_THEME_EMERALD,
+  USER_THEME_WINE,
   USER_THEME_DARK,
 ])
 
 export function applyTheme(name) {
+  // Wine is now the default; a stored 'wine' value means the default palette.
+  if (name === USER_THEME_WINE) name = USER_THEME_DEFAULT
   const root = document.documentElement
   Object.values(THEME_CLASS_MAP).forEach((className) => {
     root.classList.remove(className)

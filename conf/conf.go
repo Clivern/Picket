@@ -14,7 +14,4 @@ const (
 
 	// DefaultSessionDuration is the auth session TTL without remember-me.
 	DefaultSessionDuration = 7 * 24 * time.Hour
-
-	// InviteExpiry is how long a workspace invite stays valid.
-	InviteExpiry = 7 * 24 * time.Hour
 )

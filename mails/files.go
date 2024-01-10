@@ -6,8 +6,5 @@ package mails
 
 import _ "embed"
 
-//go:embed invite.html
-var Invite string
-
 //go:embed welcome.html
 var Welcome string

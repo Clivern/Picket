@@ -5,7 +5,7 @@
     <main class="w-full py-8 px-4 sm:px-6 lg:px-8">
       <div class="mb-8">
         <h1 class="text-3xl font-semibold text-theme-text">{{ $t('workspaces.title') }}</h1>
-        <p class="text-theme-textLight mt-2">{{ $t('workspaces_page.subtitle') }}</p>
+        <p class="text-sm text-theme-textLight mt-2">{{ $t('workspaces_page.subtitle') }}</p>
       </div>
 
       <div
@@ -153,53 +153,35 @@
                   <span class="inline-flex items-center gap-3">
                     <button
                       type="button"
-                      class="text-primary-600 hover:text-primary-700 hover:underline disabled:opacity-50"
-                      :disabled="switchLoadingId === workspace.id"
-                      :title="$t('workspaces_page.settings')"
-                      @click="goToSettings(workspace)"
-                    >
-                      {{ $t('workspaces_page.settings') }}
-                    </button>
-                    <button
-                      type="button"
+                      class="icon-btn"
                       @click="switchToWorkspace(workspace)"
-                      class="text-emerald-600 hover:text-emerald-700 hover:underline disabled:opacity-50 text-sm"
                       :disabled="switchLoadingId === workspace.id"
-                      title="Switch into this workspace"
+                      :title="$t('workspaces_page.switch_into')"
+                      :aria-label="$t('workspaces_page.switch_into')"
                     >
-                      {{
-                        switchLoadingId === workspace.id
-                          ? $t('workspaces_page.switching')
-                          : $t('workspaces_page.switch_into')
-                      }}
+                      <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                     </button>
                     <button
                       v-if="canManage(workspace)"
                       type="button"
+                      class="icon-btn"
                       @click="openEditModal(workspace)"
-                      class="text-primary-600 hover:text-primary-700 hover:underline disabled:opacity-50"
                       :disabled="updateLoadingId === workspace.id"
                       :title="$t('workspaces_page.edit_title')"
+                      :aria-label="$t('workspaces_page.edit_title')"
                     >
-                      {{
-                        updateLoadingId === workspace.id
-                          ? $t('workspaces_page.saving')
-                          : $t('workspaces_page.edit')
-                      }}
+                      <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
                     </button>
                     <button
                       v-if="canManage(workspace)"
                       type="button"
+                      class="icon-btn icon-btn-danger"
                       @click="deleteModalWorkspace = workspace"
-                      class="text-red-600 hover:text-red-700 hover:underline disabled:opacity-50"
                       :disabled="deletingId === workspace.id"
                       :title="$t('workspaces_page.delete_title')"
+                      :aria-label="$t('workspaces_page.delete_title')"
                     >
-                      {{
-                        deletingId === workspace.id
-                          ? $t('workspaces_page.deleting')
-                          : $t('workspaces_page.delete')
-                      }}
+                      <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
                     </button>
                   </span>
                 </td>
@@ -407,21 +389,6 @@ async function switchToWorkspace(workspace) {
     const res = await workspace_api.get(workspace.id)
     saveWorkspaceToStorage({ ...workspace, ...res.data, role: res.data.role })
     router.push('/dashboard')
-  } catch (err) {
-    errorMessage.value = errorText(err, t('workspaces_page.failed_switch'))
-  } finally {
-    switchLoadingId.value = null
-  }
-}
-
-async function goToSettings(workspace) {
-  switchLoadingId.value = workspace.id
-  errorMessage.value = null
-
-  try {
-    const res = await workspace_api.get(workspace.id)
-    saveWorkspaceToStorage({ ...workspace, ...res.data, role: res.data.role })
-    router.push('/settings')
   } catch (err) {
     errorMessage.value = errorText(err, t('workspaces_page.failed_switch'))
   } finally {

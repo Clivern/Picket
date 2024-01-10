@@ -23,7 +23,7 @@ var (
 type UpdateProfileRequest struct {
 	Name     string `json:"name" validate:"omitempty,max=255" label:"Name"`
 	Language string `json:"language" validate:"required,oneof=en fr" label:"Language"`
-	Theme    string `json:"theme" validate:"required,oneof=default blue slate emerald dark" label:"Theme"`
+	Theme    string `json:"theme" validate:"required,oneof=default classic blue slate emerald wine dark" label:"Theme"`
 }
 
 // Profile handles profile updates.

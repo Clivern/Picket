@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/clivern/picket/db"
-	"github.com/clivern/picket/pkg/recorder"
+	"github.com/clivern/picket/pkg/cam"
 	"github.com/clivern/picket/pkg/util"
 
 	"github.com/rs/zerolog/log"
@@ -34,11 +34,11 @@ type CameraRequest struct {
 type Camera struct {
 	CameraRepository    db.CameraRepository
 	WorkspaceRepository db.WorkspaceRepository
-	Recorder            *recorder.Recorder
+	Recorder            *cam.Recorder
 }
 
-// NewCamera creates a camera module with the given repositories and recorder.
-func NewCamera(cameras db.CameraRepository, workspaces db.WorkspaceRepository, rec *recorder.Recorder) *Camera {
+// NewCamera creates a camera module with the given repositories and cam.
+func NewCamera(cameras db.CameraRepository, workspaces db.WorkspaceRepository, rec *cam.Recorder) *Camera {
 	return &Camera{
 		CameraRepository:    cameras,
 		WorkspaceRepository: workspaces,
@@ -48,9 +48,17 @@ func NewCamera(cameras db.CameraRepository, workspaces db.WorkspaceRepository, r
 
 // CreateCamera stores a camera with its RTSP URL encrypted, then starts recording it.
 func (c *Camera) CreateCamera(userId db.Id, workspaceId db.Id, req *CameraRequest) (*db.Camera, error) {
-	workspace, err := c.memberWorkspace(userId, workspaceId)
+	workspace, err := c.WorkspaceRepository.GetForUser(workspaceId, userId)
 	if err != nil {
-		return nil, err
+		log.Error().
+			Err(err).
+			Str("workspaceId", workspaceId.String()).
+			Msg("Failed to get workspace membership")
+		return nil, fmt.Errorf("get workspace: %w", err)
+	}
+
+	if workspace == nil {
+		return nil, ErrWorkspaceNotFound
 	}
 
 	if workspace.Role == db.WorkspaceRoleReadOnly {
@@ -86,11 +94,7 @@ func (c *Camera) CreateCamera(userId db.Id, workspaceId db.Id, req *CameraReques
 		return nil, fmt.Errorf("create camera: %w", err)
 	}
 
-	if !req.Recording {
-		return camera, nil
-	}
-
-	err = c.Recorder.Start(camera.Id.String(), req.RTSPURL)
+	err = c.Recorder.Start(camera.Id.String(), req.RTSPURL, req.Recording)
 	if err != nil {
 		log.Error().
 			Err(err).
@@ -104,9 +108,17 @@ func (c *Camera) CreateCamera(userId db.Id, workspaceId db.Id, req *CameraReques
 
 // UpdateCamera changes a camera's name, RTSP URL and recording option, then applies them to its recording.
 func (c *Camera) UpdateCamera(userId db.Id, workspaceId db.Id, cameraId db.Id, req *CameraRequest) (*db.Camera, error) {
-	workspace, err := c.memberWorkspace(userId, workspaceId)
+	workspace, err := c.WorkspaceRepository.GetForUser(workspaceId, userId)
 	if err != nil {
-		return nil, err
+		log.Error().
+			Err(err).
+			Str("workspaceId", workspaceId.String()).
+			Msg("Failed to get workspace membership")
+		return nil, fmt.Errorf("get workspace: %w", err)
+	}
+
+	if workspace == nil {
+		return nil, ErrWorkspaceNotFound
 	}
 
 	if workspace.Role == db.WorkspaceRoleReadOnly {
@@ -141,12 +153,7 @@ func (c *Camera) UpdateCamera(userId db.Id, workspaceId db.Id, cameraId db.Id, r
 		return nil, fmt.Errorf("update camera: %w", err)
 	}
 
-	if !req.Recording {
-		c.Recorder.Stop(camera.Id.String())
-		return camera, nil
-	}
-
-	err = c.Recorder.Start(camera.Id.String(), req.RTSPURL)
+	err = c.Recorder.Start(camera.Id.String(), req.RTSPURL, req.Recording)
 	if err != nil {
 		log.Error().
 			Err(err).
@@ -158,14 +165,37 @@ func (c *Camera) UpdateCamera(userId db.Id, workspaceId db.Id, cameraId db.Id, r
 	return camera, nil
 }
 
-// ListCameras returns the cameras of a workspace the user belongs to.
-func (c *Camera) ListCameras(userId db.Id, workspaceId db.Id) ([]*db.Camera, error) {
-	_, err := c.memberWorkspace(userId, workspaceId)
+// ListCamerasResult is one page of a workspace's cameras with the total count.
+type ListCamerasResult struct {
+	Cameras []*db.Camera
+	Total   int64
+}
+
+// ListCameras returns a page of the cameras of a workspace the user belongs to.
+func (c *Camera) ListCameras(userId db.Id, workspaceId db.Id, limit, offset int) (*ListCamerasResult, error) {
+	workspace, err := c.WorkspaceRepository.GetForUser(workspaceId, userId)
 	if err != nil {
-		return nil, err
+		log.Error().
+			Err(err).
+			Str("workspaceId", workspaceId.String()).
+			Msg("Failed to get workspace membership")
+		return nil, fmt.Errorf("get workspace: %w", err)
 	}
 
-	cameras, err := c.CameraRepository.ListByWorkspace(workspaceId)
+	if workspace == nil {
+		return nil, ErrWorkspaceNotFound
+	}
+
+	total, err := c.CameraRepository.CountByWorkspace(workspaceId)
+	if err != nil {
+		log.Error().
+			Err(err).
+			Str("workspaceId", workspaceId.String()).
+			Msg("Failed to count cameras")
+		return nil, fmt.Errorf("count cameras: %w", err)
+	}
+
+	cameras, err := c.CameraRepository.ListByWorkspace(workspaceId, limit, offset)
 	if err != nil {
 		log.Error().
 			Err(err).
@@ -174,14 +204,22 @@ func (c *Camera) ListCameras(userId db.Id, workspaceId db.Id) ([]*db.Camera, err
 		return nil, fmt.Errorf("list cameras: %w", err)
 	}
 
-	return cameras, nil
+	return &ListCamerasResult{Cameras: cameras, Total: total}, nil
 }
 
 // GetCamera returns one camera of a workspace the user belongs to.
 func (c *Camera) GetCamera(userId db.Id, workspaceId db.Id, cameraId db.Id) (*db.Camera, error) {
-	_, err := c.memberWorkspace(userId, workspaceId)
+	workspace, err := c.WorkspaceRepository.GetForUser(workspaceId, userId)
 	if err != nil {
-		return nil, err
+		log.Error().
+			Err(err).
+			Str("workspaceId", workspaceId.String()).
+			Msg("Failed to get workspace membership")
+		return nil, fmt.Errorf("get workspace: %w", err)
+	}
+
+	if workspace == nil {
+		return nil, ErrWorkspaceNotFound
 	}
 
 	camera, err := c.CameraRepository.GetById(cameraId)
@@ -202,9 +240,17 @@ func (c *Camera) GetCamera(userId db.Id, workspaceId db.Id, cameraId db.Id) (*db
 
 // DeleteCamera stops recording a camera and removes it. Recorded footage on disk is kept.
 func (c *Camera) DeleteCamera(userId db.Id, workspaceId db.Id, cameraId db.Id) error {
-	workspace, err := c.memberWorkspace(userId, workspaceId)
+	workspace, err := c.WorkspaceRepository.GetForUser(workspaceId, userId)
 	if err != nil {
-		return err
+		log.Error().
+			Err(err).
+			Str("workspaceId", workspaceId.String()).
+			Msg("Failed to get workspace membership")
+		return fmt.Errorf("get workspace: %w", err)
+	}
+
+	if workspace == nil {
+		return ErrWorkspaceNotFound
 	}
 
 	if workspace.Role == db.WorkspaceRoleReadOnly {
@@ -230,7 +276,7 @@ func (c *Camera) DeleteCamera(userId db.Id, workspaceId db.Id, cameraId db.Id) e
 	return nil
 }
 
-// ResumeCameras starts recording every stored camera that has recording turned on, used at server startup.
+// ResumeCameras starts every stored camera's live stream, and recording where it is turned on. Used at server startup.
 func (c *Camera) ResumeCameras() error {
 	cameras, err := c.CameraRepository.ListAll()
 	if err != nil {
@@ -238,16 +284,12 @@ func (c *Camera) ResumeCameras() error {
 	}
 
 	for _, camera := range cameras {
-		if !camera.Recording {
-			continue
-		}
-
 		rtspURL, err := util.Decrypt(viper.GetString("app.encryption.key"), camera.RTSPURL)
 		if err != nil {
 			return fmt.Errorf("decrypt rtsp url: %w", err)
 		}
 
-		err = c.Recorder.Start(camera.Id.String(), rtspURL)
+		err = c.Recorder.Start(camera.Id.String(), rtspURL, camera.Recording)
 		if err != nil {
 			return fmt.Errorf("start camera recording: %w", err)
 		}
@@ -271,20 +313,34 @@ func (c *Camera) LiveDir(cameraId db.Id) string {
 	return filepath.Join(c.Recorder.CameraDir(cameraId.String()), "live")
 }
 
-// memberWorkspace returns the workspace when the user is a member of it.
-func (c *Camera) memberWorkspace(userId db.Id, workspaceId db.Id) (*db.Workspace, error) {
+// RTSPURLForEditor returns the decrypted RTSP URL of a camera for owners, admins and regular members.
+// It returns an empty string for read-only members, who may not see the URL.
+func (c *Camera) RTSPURLForEditor(userId db.Id, workspaceId db.Id, camera *db.Camera) (string, error) {
 	workspace, err := c.WorkspaceRepository.GetForUser(workspaceId, userId)
 	if err != nil {
 		log.Error().
 			Err(err).
 			Str("workspaceId", workspaceId.String()).
 			Msg("Failed to get workspace membership")
-		return nil, fmt.Errorf("get workspace: %w", err)
+		return "", fmt.Errorf("get workspace: %w", err)
 	}
 
 	if workspace == nil {
-		return nil, ErrWorkspaceNotFound
+		return "", ErrWorkspaceNotFound
 	}
 
-	return workspace, nil
+	if workspace.Role == db.WorkspaceRoleReadOnly {
+		return "", nil
+	}
+
+	rtspURL, err := util.Decrypt(viper.GetString("app.encryption.key"), camera.RTSPURL)
+	if err != nil {
+		log.Error().
+			Err(err).
+			Str("cameraId", camera.Id.String()).
+			Msg("Failed to decrypt camera RTSP URL")
+		return "", fmt.Errorf("decrypt rtsp url: %w", err)
+	}
+
+	return rtspURL, nil
 }

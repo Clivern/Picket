@@ -29,11 +29,11 @@
             <table class="min-w-full divide-y divide-theme-border">
               <thead class="bg-theme-bg">
                 <tr>
-                  <th scope="col" class="px-4 py-2.5 text-left text-xs font-medium text-theme-textLight uppercase tracking-wide">{{ $t('users_page.name') }}</th>
-                  <th scope="col" class="px-4 py-2.5 text-left text-xs font-medium text-theme-textLight uppercase tracking-wide">{{ $t('users_page.role') }}</th>
-                  <th scope="col" class="px-4 py-2.5 text-left text-xs font-medium text-theme-textLight uppercase tracking-wide">{{ $t('users_page.status') }}</th>
-                  <th scope="col" class="px-4 py-2.5 text-left text-xs font-medium text-theme-textLight uppercase tracking-wide">{{ $t('users_page.created') }}</th>
-                  <th scope="col" class="px-4 py-2.5 text-right text-xs font-medium text-theme-textLight uppercase tracking-wide">{{ $t('users_page.actions') }}</th>
+                  <th scope="col" class="px-4 py-5 text-left text-xs font-medium text-theme-textLight uppercase tracking-wide">{{ $t('users_page.name') }}</th>
+                  <th scope="col" class="px-4 py-5 text-left text-xs font-medium text-theme-textLight uppercase tracking-wide">{{ $t('users_page.role') }}</th>
+                  <th scope="col" class="px-4 py-5 text-left text-xs font-medium text-theme-textLight uppercase tracking-wide">{{ $t('users_page.status') }}</th>
+                  <th scope="col" class="px-4 py-5 text-left text-xs font-medium text-theme-textLight uppercase tracking-wide">{{ $t('users_page.created') }}</th>
+                  <th scope="col" class="px-4 py-5 text-right text-xs font-medium text-theme-textLight uppercase tracking-wide">{{ $t('users_page.actions') }}</th>
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-theme-border">
@@ -58,16 +58,24 @@
                   </td>
                   <td class="px-4 py-3 text-sm text-theme-textLight">{{ formatCreatedAt(item.createdAt, locale) }}</td>
                   <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
-                    <button type="button" class="text-sm font-medium text-primary-800 hover:underline" @click="openEdit(item)">
-                      {{ $t('users_page.edit') }}
+                    <button
+                      type="button"
+                      class="icon-btn"
+                      :title="$t('users_page.edit')"
+                      :aria-label="$t('users_page.edit')"
+                      @click="openEdit(item)"
+                    >
+                      <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
                     </button>
                     <button
                       v-if="item.id !== user?.id"
                       type="button"
-                      class="text-sm text-red-600 hover:text-red-700 font-medium"
+                      class="icon-btn icon-btn-danger"
+                      :title="$t('users_page.delete')"
+                      :aria-label="$t('users_page.delete')"
                       @click="deleteModalUser = item"
                     >
-                      {{ $t('users_page.delete') }}
+                      <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
                     </button>
                   </td>
                 </tr>
@@ -175,7 +183,7 @@ import { formatCreatedAt } from '@/utils/date'
 const { t, locale } = useI18n()
 const { page, offset, limit, goToPage } = useUrlPagination({ limit: 25 })
 
-const roles = ['admin', 'regular', 'readonly']
+const roles = ['admin', 'regular']
 
 const users = ref([])
 const total = ref(0)

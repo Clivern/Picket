@@ -142,3 +142,14 @@ func (f *fakeConfigs) Update(key, value string) error {
 
 	return f.err
 }
+
+func (f *fakeUsers) ListNotInWorkspace(_ db.Id, _ int) ([]*db.User, error) {
+	list := []*db.User{}
+	for _, user := range f.byId {
+		if user.IsActive {
+			list = append(list, user)
+		}
+	}
+
+	return list, nil
+}

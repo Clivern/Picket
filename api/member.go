@@ -122,3 +122,70 @@ func (a *API) RemoveWorkspaceMemberAction(w http.ResponseWriter, r *http.Request
 
 	w.WriteHeader(http.StatusNoContent)
 }
+
+// ListWorkspaceMemberCandidatesAction returns the existing users who can be added to a workspace. Owners and admins may do this.
+func (a *API) ListWorkspaceMemberCandidatesAction(w http.ResponseWriter, r *http.Request) {
+	workspaceId := db.Id(chi.URLParam(r, "workspaceId"))
+
+	user, _ := a.GetUser(r)
+
+	users, err := a.WorkspaceMembers.ListMemberCandidates(workspaceId, user)
+	if err != nil {
+		if a.WriteError(w, err, []ErrorMapping{
+			{module.ErrWorkspaceNotFound, http.StatusNotFound, locale.TR(r, "workspace_not_found")},
+			{module.ErrWorkspaceForbidden, http.StatusForbidden, locale.TR(r, "workspace_forbidden")},
+		}) {
+			return
+		}
+
+		log.Error().
+			Err(err).
+			Str("workspaceId", workspaceId.String()).
+			Msg("Failed to list workspace member candidates")
+		a.WriteJSON(w, http.StatusInternalServerError, map[string]any{
+			"errorMessage": locale.TR(r, "failed_list_member_candidates"),
+		})
+		return
+	}
+
+	a.WriteJSON(w, http.StatusOK, map[string]any{
+		"users": users,
+	})
+}
+
+// AddWorkspaceMemberAction adds an existing user to a workspace. Owners and admins may do this.
+func (a *API) AddWorkspaceMemberAction(w http.ResponseWriter, r *http.Request) {
+	workspaceId := db.Id(chi.URLParam(r, "workspaceId"))
+
+	var req module.AddWorkspaceMemberRequest
+	err := a.DecodeAndValidate(r, &req)
+	if err != nil {
+		a.WriteValidationError(w, err)
+		return
+	}
+
+	user, _ := a.GetUser(r)
+
+	member, err := a.WorkspaceMembers.AddMember(workspaceId, user, &req)
+	if err != nil {
+		if a.WriteError(w, err, []ErrorMapping{
+			{module.ErrWorkspaceNotFound, http.StatusNotFound, locale.TR(r, "workspace_not_found")},
+			{module.ErrWorkspaceForbidden, http.StatusForbidden, locale.TR(r, "workspace_forbidden")},
+			{module.ErrUserNotFound, http.StatusNotFound, locale.TR(r, "user_not_found")},
+			{module.ErrWorkspaceMemberExists, http.StatusConflict, locale.TR(r, "workspace_member_exists")},
+		}) {
+			return
+		}
+
+		log.Error().
+			Err(err).
+			Str("workspaceId", workspaceId.String()).
+			Msg("Failed to add workspace member")
+		a.WriteJSON(w, http.StatusInternalServerError, map[string]any{
+			"errorMessage": locale.TR(r, "failed_add_workspace_member"),
+		})
+		return
+	}
+
+	a.WriteJSON(w, http.StatusCreated, member)
+}
