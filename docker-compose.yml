@@ -1,0 +1,78 @@
+name: picket
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-picket}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d picket"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  nats:
+    image: nats:2-alpine
+    restart: unless-stopped
+
+  migrate:
+    image: ${PICKET_IMAGE:-clivern/picket:latest}
+    restart: "no"
+    command: ["migrate", "up", "-c", "/app/configs/config.yml"]
+    environment:
+      PICKET_SERVER_URL: ${PICKET_SERVER_URL:-http://localhost}
+      PICKET_DATABASE_HOST: postgres
+      PICKET_DATABASE_PORT: "5432"
+      PICKET_DATABASE_USERNAME: ${POSTGRES_USER:-postgres}
+      PICKET_DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      PICKET_DATABASE_NAME: ${POSTGRES_DB:-picket}
+    volumes:
+      - ./etc/config/config.yml:/app/configs/config.yml:ro
+      - picket_data:/app/var
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  picket:
+    image: ${PICKET_IMAGE:-clivern/picket:latest}
+    restart: unless-stopped
+    command: ["server", "-c", "/app/configs/config.yml"]
+    environment:
+      PICKET_SERVER_URL: ${PICKET_SERVER_URL:-http://localhost}
+      PICKET_DATABASE_HOST: postgres
+      PICKET_DATABASE_PORT: "5432"
+      PICKET_DATABASE_USERNAME: ${POSTGRES_USER:-postgres}
+      PICKET_DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      PICKET_DATABASE_NAME: ${POSTGRES_DB:-picket}
+      PICKET_BROKER_URL: nats://nats:4222
+    volumes:
+      - ./etc/config/config.yml:/app/configs/config.yml:ro
+      - picket_data:/app/var
+    expose:
+      - "8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
+
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "${NGINX_HTTP_PORT:-80}:80"
+    volumes:
+      - ./etc/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - picket
+
+volumes:
+  postgres_data:
+  picket_data:
