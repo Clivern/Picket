@@ -7,7 +7,7 @@
             <img src="https://github.com/Clivern/Picket/actions/workflows/ci.yml/badge.svg">
         </a>
         <a href="https://github.com/Clivern/Picket/releases">
-            <img src="https://img.shields.io/badge/Version-v0.1.2-red.svg">
+            <img src="https://img.shields.io/badge/Version-v0.1.3-red.svg">
         </a>
         <a href="https://github.com/Clivern/Picket/blob/main/LICENSE">
             <img src="https://img.shields.io/badge/LICENSE-MIT-grey.svg">
