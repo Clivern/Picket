@@ -1,6 +1,6 @@
 <template>
   <div class="relative h-full w-full">
-    <video ref="videoEl" class="h-full w-full bg-black object-cover" muted autoplay playsinline :controls="controls" />
+    <video ref="videoEl" class="h-full w-full bg-black object-contain" muted autoplay playsinline :controls="controls" />
     <span
       v-if="failed"
       class="absolute inset-0 flex items-center justify-center bg-black text-sm tracking-[0.08em] text-[#5b6572]"
