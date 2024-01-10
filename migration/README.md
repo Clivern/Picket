@@ -71,41 +71,6 @@ Every table has a UUID `id` primary key. Tables suffixed `_meta` are key/value e
 
 - Index: `idx_configs_key` on `(key)`
 
-## Ops
-
-### `async_tasks`
-
-| Column | Type | Nullable | Default | Notes |
-|---|---|---|---|---|
-| `id` | UUID | no |  | primary key |
-| `type` | VARCHAR(60) | no |  |  |
-| `status` | VARCHAR(20) | no | `'pending'` |  |
-| `payload` | JSONB | yes |  |  |
-| `result` | JSONB | yes |  |  |
-| `error` | JSONB | yes |  |  |
-| `attempts` | INTEGER | no | `0` |  |
-| `priority` | SMALLINT | no | `50` |  |
-| `run_at` | TIMESTAMP | yes |  |  |
-| `locked_at` | TIMESTAMP | yes |  |  |
-| `completed_at` | TIMESTAMP | yes |  |  |
-| `created_at` | TIMESTAMP | yes | `now() UTC` |  |
-| `updated_at` | TIMESTAMP | yes | `now() UTC` |  |
-
-- Index: `idx_async_tasks_status_priority_created_at` on `(status, priority DESC, created_at)`
-
-### `async_tasks_meta`
-
-| Column | Type | Nullable | Default | Notes |
-|---|---|---|---|---|
-| `id` | UUID | no |  | primary key |
-| `async_task_id` | UUID | no |  | → `async_tasks.id` (cascade) |
-| `key` | VARCHAR(60) | no |  |  |
-| `value` | JSONB | yes |  |  |
-| `created_at` | TIMESTAMP | yes | `now() UTC` |  |
-| `updated_at` | TIMESTAMP | yes | `now() UTC` |  |
-
-- Unique: `(async_task_id, key)`
-
 ## Cameras
 
 ### `camera_meta`
@@ -157,7 +122,6 @@ Every table has a UUID `id` primary key. Tables suffixed `_meta` are key/value e
 erDiagram
     users ||--o{ users_meta : has
     users ||--o{ user_sessions : has
-    async_tasks ||--o{ async_tasks_meta : has
     cameras ||--o{ camera_meta : has
     cameras ||--o{ camera_recordings : has
     cameras ||--o{ camera_events : has

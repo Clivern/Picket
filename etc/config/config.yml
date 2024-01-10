@@ -10,13 +10,6 @@ app:
   encryption:
     key: ${PICKET_ENCRYPTION_KEY:-}
 
-  ai:
-    api_key: ${PICKET_AI_API_KEY:-}
-    llm:
-      model: ${PICKET_AI_LLM_MODEL:-openai/gpt-4o}
-    embed:
-      model: ${PICKET_AI_EMBED_MODEL:-openai/text-embedding-3-small}
-
   metrics:
     username: ${PICKET_SERVER_PROM_METRICS_USERNAME:-admin}
     secret: ${PICKET_SERVER_PROM_METRICS_SECRET:-secret}
@@ -48,9 +41,3 @@ app:
       max_idle_conns: ${PICKET_DATABASE_MAX_IDLE_CONNS:-10}
       conn_max_lifetime: ${PICKET_DATABASE_CONN_MAX_LIFETIME:-300}
 
-  broker:
-    provider: ${PICKET_BROKER_PROVIDER:-nats}
-    nats:
-      url: ${PICKET_BROKER_URL:-nats://127.0.0.1:4222}
-      name: ${PICKET_BROKER_NAME:-picket}
-      queue: ${PICKET_BROKER_QUEUE:-picket}

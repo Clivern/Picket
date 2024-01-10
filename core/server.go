@@ -22,7 +22,6 @@ import (
 	"github.com/clivern/picket/db"
 	"github.com/clivern/picket/locale"
 	"github.com/clivern/picket/middleware"
-	"github.com/clivern/picket/module"
 	"github.com/clivern/picket/pkg/util"
 
 	"github.com/go-chi/chi/v5"
@@ -208,11 +207,6 @@ func RunServer(Static embed.FS) error {
 		return fmt.Errorf("failed to resume cameras: %w", err)
 	}
 
-	err = module.StartBus()
-	if err != nil {
-		return fmt.Errorf("failed to start nats bus: %w", err)
-	}
-
 	defer func() {
 		err := db.CloseDB()
 		if err != nil {
@@ -221,8 +215,6 @@ func RunServer(Static embed.FS) error {
 				Msg("Error closing database connection")
 		}
 	}()
-
-	defer module.StopBus()
 
 	timeout := time.Duration(viper.GetInt("app.timeout")) * time.Second
 

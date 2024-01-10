@@ -113,13 +113,12 @@ coverage:
 	go tool cover -html=cover.out -o coverage.html
 
 
-## deps: Start local Postgres and NATS
+## deps: Start local Postgres
 .PHONY: deps
 deps:
 	@echo ">> ============= Start Local Dependencies ============= <<"
 	container system start
 	./bin/pgsql start
-	./bin/nats start
 
 
 ## run: Run the Server
@@ -128,13 +127,6 @@ run:
 	@echo ">> ============= Run API Server ============= <<"
 	$(go) run picket.go migrate up -c config.test.yml
 	$(go) run picket.go server -c config.test.yml
-
-
-## consumer: Run the NATS consumer
-.PHONY: consumer
-consumer:
-	@echo ">> ============= Run NATS Consumer ============= <<"
-	$(go) run picket.go worker -c config.test.yml
 
 
 ## ci: Run all CI tests.

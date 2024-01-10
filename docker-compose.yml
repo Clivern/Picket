@@ -16,13 +16,6 @@ services:
       timeout: 5s
       retries: 10
 
-  nats:
-    image: nats:2-alpine
-    restart: unless-stopped
-    command: ["--jetstream", "--store_dir=/data"]
-    volumes:
-      - nats_data:/data
-
   migrate:
     image: ${PICKET_IMAGE:-clivern/picket:latest}
     restart: "no"
@@ -52,7 +45,6 @@ services:
       PICKET_DATABASE_USERNAME: ${POSTGRES_USER:-postgres}
       PICKET_DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       PICKET_DATABASE_NAME: ${POSTGRES_DB:-picket}
-      PICKET_BROKER_URL: nats://nats:4222
     volumes:
       - ./etc/config/config.yml:/app/configs/config.yml:ro
       - picket_data:/app/var
@@ -61,8 +53,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      nats:
-        condition: service_started
       migrate:
         condition: service_completed_successfully
 
@@ -78,5 +68,4 @@ services:
 
 volumes:
   postgres_data:
-  nats_data:
   picket_data:

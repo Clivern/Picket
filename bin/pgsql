@@ -12,7 +12,6 @@ Basic usage:
   ./bin/pgsql psql -c "SELECT * FROM workspaces"
   ./bin/pgsql tables
   ./bin/pgsql users
-  ./bin/pgsql async_tasks
   ./bin/pgsql <table>
   ./bin/pgsql remove
   ./bin/pgsql remove --with-volume
@@ -67,7 +66,6 @@ HELP_TEXT = f"""examples:
   ./bin/pgsql psql -c "SELECT * FROM workspaces"    # one-off query
   ./bin/pgsql tables                                # list tables
   ./bin/pgsql users                                 # SELECT * FROM users (-x)
-  ./bin/pgsql async_tasks                           # SELECT * FROM async_tasks (-x)
   ./bin/pgsql <table>                               # any public table (-x)
   ./bin/pgsql remove
   ./bin/pgsql remove --with-volume
